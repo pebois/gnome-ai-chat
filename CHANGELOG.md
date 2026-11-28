@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Canonical Website URL**: The website URL in the metainfo and About window now points to `https://pebois.github.io/gnome-ai-chat.html`.
+
 ## [1.17.1] - 2026-11-28
 
 ### Added
