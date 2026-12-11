@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.17.2] - 2026-12-11
+
 ### Changed
 - **Canonical Website URL**: The website URL in the metainfo and About window now points to `https://pebois.github.io/gnome-ai-chat.html`.
 
