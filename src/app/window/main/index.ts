@@ -62,14 +62,18 @@ export class AppWindow extends Adw.ApplicationWindow {
     const loadingPageBox = createStatusPageWrapper(loadingPage.widget)
     this._mainStack.add_named(loadingPageBox, 'loading')
 
-    const emptyPage = new EmptyPage(this._app, {
-      icon_name: 'dialog-warning-symbolic',
-      title: 'No Models Found',
-      vexpand: true
-    }, () => {
-      this._app.window.setState('loading')
-      void this._app.init()
-    })
+    const emptyPage = new EmptyPage(
+      this._app,
+      {
+        icon_name: 'dialog-warning-symbolic',
+        title: 'No Models Found',
+        vexpand: true
+      },
+      () => {
+        this._app.window.setState('loading')
+        void this._app.init()
+      }
+    )
     const emptyPageBox = createStatusPageWrapper(emptyPage.widget)
     this._mainStack.add_named(emptyPageBox, 'empty')
 

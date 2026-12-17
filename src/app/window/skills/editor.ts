@@ -187,18 +187,23 @@ export class SkillPanel implements ItemPanel<Skill> {
     const disabled = this._app.settings.agents.sub.disabledTools
     return TOOL_GROUPS.flatMap((group) => {
       return group.tools
-    }).filter((name) => {
-      return !disabled.includes(name)
-    }).sort()
+    })
+      .filter((name) => {
+        return !disabled.includes(name)
+      })
+      .sort()
   }
 
   private _subProfileServers(): string[] {
     const disabled = this._app.settings.agents.sub.disabledServers
-    return this._app.mcp.servers.filter((server) => {
-      return server.enabled && !disabled.includes(server.id)
-    }).map((server) => {
-      return server.id
-    }).sort()
+    return this._app.mcp.servers
+      .filter((server) => {
+        return server.enabled && !disabled.includes(server.id)
+      })
+      .map((server) => {
+        return server.id
+      })
+      .sort()
   }
 
   private _onCustomToolsToggled(): void {
@@ -206,9 +211,7 @@ export class SkillPanel implements ItemPanel<Skill> {
     if (this._loading || !skill) {
       return
     }
-    skill.tools = this._toolsRow.active
-      ? { builtin: this._subProfileTools(), mcp: this._subProfileServers() }
-      : undefined
+    skill.tools = this._toolsRow.active ? { builtin: this._subProfileTools(), mcp: this._subProfileServers() } : undefined
     this._updateTools(skill)
     this._callbacks.onChanged()
   }
@@ -232,7 +235,7 @@ export class SkillPanel implements ItemPanel<Skill> {
     this._loading = true
     this._toolsRow.active = custom
     this._loading = false
-    this._toolsRow.subtitle = custom ? describeSkillTools(skill.tools) : 'Replace the agent\'s tools while this skill runs'
+    this._toolsRow.subtitle = custom ? describeSkillTools(skill.tools) : "Replace the agent's tools while this skill runs"
 
     let child = this._toolsBox.get_first_child()
     while (child) {

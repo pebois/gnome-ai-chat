@@ -71,9 +71,11 @@ export function showRunningModelsDialog(app: AppInterface): void {
       runningGroup.visible = true
       emptyPage.widget.visible = false
 
-      const runningNames = new Set(models.map((m) => {
-        return m.name
-      }))
+      const runningNames = new Set(
+        models.map((m) => {
+          return m.name
+        })
+      )
       for (const name of modelRows.keys()) {
         if (!runningNames.has(name)) {
           const row = modelRows.get(name)
@@ -148,9 +150,13 @@ export function showRunningModelsDialog(app: AppInterface): void {
     }
   }
 
-  const stopPolling = poll(() => {
-    return updateContent()
-  }, 1000, true)
+  const stopPolling = poll(
+    () => {
+      return updateContent()
+    },
+    1000,
+    true
+  )
 
   dialog.connect('closed', () => {
     stopPolling()

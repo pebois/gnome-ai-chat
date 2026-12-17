@@ -17,11 +17,7 @@ export function createAppearancePage(app: AppInterface): Adw.PreferencesPage {
   })
   page.add(group)
 
-  const themeMap = [
-    Adw.ColorScheme.DEFAULT,
-    Adw.ColorScheme.FORCE_LIGHT,
-    Adw.ColorScheme.FORCE_DARK
-  ]
+  const themeMap = [Adw.ColorScheme.DEFAULT, Adw.ColorScheme.FORCE_LIGHT, Adw.ColorScheme.FORCE_DARK]
 
   let defaultSelectedIndex = themeMap.indexOf(app.settings.theme)
   if (defaultSelectedIndex === -1) {

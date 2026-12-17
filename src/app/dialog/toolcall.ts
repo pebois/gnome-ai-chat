@@ -49,33 +49,37 @@ export function showToolCallDialog(app: AppInterface, tool_call: ToolCall, resul
     margin_start: 12,
     margin_end: 12
   })
-  nameGroup.add(new Gtk.ListBoxRow({
-    child: nameLabel,
-    activatable: false
-  }))
+  nameGroup.add(
+    new Gtk.ListBoxRow({
+      child: nameLabel,
+      activatable: false
+    })
+  )
 
   if (mcpLabel?.description) {
     const descriptionGroup = new Adw.PreferencesGroup({
       title: 'Description'
     })
     page.add(descriptionGroup)
-    descriptionGroup.add(new Gtk.ListBoxRow({
-      child: new Gtk.Label({
-        label: mcpLabel.description,
-        tooltip_text: mcpLabel.description,
-        use_markup: false,
-        xalign: 0,
-        selectable: true,
-        ellipsize: Pango.EllipsizeMode.END,
-        single_line_mode: true,
-        css_classes: ['dim-label'],
-        margin_top: 12,
-        margin_bottom: 12,
-        margin_start: 12,
-        margin_end: 12
-      }),
-      activatable: false
-    }))
+    descriptionGroup.add(
+      new Gtk.ListBoxRow({
+        child: new Gtk.Label({
+          label: mcpLabel.description,
+          tooltip_text: mcpLabel.description,
+          use_markup: false,
+          xalign: 0,
+          selectable: true,
+          ellipsize: Pango.EllipsizeMode.END,
+          single_line_mode: true,
+          css_classes: ['dim-label'],
+          margin_top: 12,
+          margin_bottom: 12,
+          margin_start: 12,
+          margin_end: 12
+        }),
+        activatable: false
+      })
+    )
   }
 
   const argsGroup = new Adw.PreferencesGroup({
@@ -96,10 +100,12 @@ export function showToolCallDialog(app: AppInterface, tool_call: ToolCall, resul
     margin_start: 12,
     margin_end: 12
   })
-  argsGroup.add(new Gtk.ListBoxRow({
-    child: argsLabel,
-    activatable: false
-  }))
+  argsGroup.add(
+    new Gtk.ListBoxRow({
+      child: argsLabel,
+      activatable: false
+    })
+  )
 
   if (toolResponse) {
     const responseGroup = new Adw.PreferencesGroup({
@@ -123,10 +129,12 @@ export function showToolCallDialog(app: AppInterface, tool_call: ToolCall, resul
       margin_start: 12,
       margin_end: 12
     })
-    responseGroup.add(new Gtk.ListBoxRow({
-      child: responseLabel,
-      activatable: false
-    }))
+    responseGroup.add(
+      new Gtk.ListBoxRow({
+        child: responseLabel,
+        activatable: false
+      })
+    )
   }
 
   window.present(app.window)

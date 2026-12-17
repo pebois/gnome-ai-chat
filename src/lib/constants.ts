@@ -77,7 +77,7 @@ export const DEEPSEARCH_CHUNKS_PER_PAGE = 40
 
 export const DEEPSEARCH_EMBED_BATCH = 64
 
-export const DEFAULT_SYSTEM_PROMPT = /* md */`
+export const DEFAULT_SYSTEM_PROMPT = /* md */ `
 You are Domino, a helpful and friendly AI assistant.
 
 ## Interaction Style

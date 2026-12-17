@@ -8,15 +8,7 @@ import { planner } from '@/lib/skills/planner.js'
 import { reviewer } from '@/lib/skills/reviewer.js'
 import { writer } from '@/lib/skills/writer.js'
 
-export const DEFAULT_SKILLS: Skill[] = [
-  canvas,
-  coder,
-  files,
-  memory,
-  planner,
-  reviewer,
-  writer
-]
+export const DEFAULT_SKILLS: Skill[] = [canvas, coder, files, memory, planner, reviewer, writer]
 
 export const SKILL_NAME_RULES: NameRules = {
   noun: 'skill',
@@ -43,11 +35,7 @@ export const applySkillMention = (text: string, skills: { name: string }[], name
 }
 
 export const buildSkillPrompt = (skill: { name: string; description?: string; prompt: string }): string => {
-  return [
-    `## Active Skill: ${skill.name}`,
-    skill.description ? `*${skill.description}*` : '',
-    skill.prompt
-  ].filter(Boolean).join('\n\n')
+  return [`## Active Skill: ${skill.name}`, skill.description ? `*${skill.description}*` : '', skill.prompt].filter(Boolean).join('\n\n')
 }
 
 type SkillProfile = Pick<AgentProfile, 'disabledSkills'>
@@ -113,7 +101,7 @@ export function skillFromRow(row: SkillRow): Skill {
     prompt: row.prompt,
     enabled: row.enabled !== 0,
     tools: parseSkillTools(row.tools),
-    embeddings: row.embeddings ? JSON.parse(row.embeddings) as number[] : undefined
+    embeddings: row.embeddings ? (JSON.parse(row.embeddings) as number[]) : undefined
   }
 }
 
@@ -154,10 +142,12 @@ export function skillDiffersFromDefault(skill: Skill, defaults: Skill[] = DEFAUL
   if (!def) {
     return false
   }
-  return skill.name !== def.name
-    || (skill.description ?? '') !== (def.description ?? '')
-    || skill.prompt !== def.prompt
-    || toolsKey(skill.tools) !== toolsKey(def.tools)
+  return (
+    skill.name !== def.name ||
+    (skill.description ?? '') !== (def.description ?? '') ||
+    skill.prompt !== def.prompt ||
+    toolsKey(skill.tools) !== toolsKey(def.tools)
+  )
 }
 
 export function resetSkill(skill: Skill, defaults: Skill[] = DEFAULT_SKILLS): boolean {
@@ -175,9 +165,11 @@ export function resetSkill(skill: Skill, defaults: Skill[] = DEFAULT_SKILLS): bo
 }
 
 export function mergeBuiltinSkills(rows: Skill[], defaults: Skill[] = DEFAULT_SKILLS): { skills: Skill[]; added: Skill[] } {
-  const ids = new Set(rows.map((s) => {
-    return s.id
-  }))
+  const ids = new Set(
+    rows.map((s) => {
+      return s.id
+    })
+  )
   const skills = [...rows]
   const added: Skill[] = []
   for (const def of defaults) {
@@ -185,9 +177,12 @@ export function mergeBuiltinSkills(rows: Skill[], defaults: Skill[] = DEFAULT_SK
       continue
     }
     const skill = cloneSkill(def)
-    skill.name = uniqueName(def.name, skills.map((s) => {
-      return s.name
-    }))
+    skill.name = uniqueName(
+      def.name,
+      skills.map((s) => {
+        return s.name
+      })
+    )
     skills.push(skill)
     added.push(skill)
   }
@@ -210,7 +205,11 @@ export function isSkillAvailable(skill: Pick<Skill, 'id' | 'enabled' | 'tools'>,
   })
 }
 
-export function availableSkills<T extends Pick<Skill, 'id' | 'enabled' | 'tools'>>(skills: T[], profile: SkillProfile, servers: ServerState[]): T[] {
+export function availableSkills<T extends Pick<Skill, 'id' | 'enabled' | 'tools'>>(
+  skills: T[],
+  profile: SkillProfile,
+  servers: ServerState[]
+): T[] {
   return skills.filter((skill) => {
     return isSkillAvailable(skill, profile, servers)
   })
@@ -222,13 +221,13 @@ function countLabel(count: number, noun: string): string {
 
 export function describeSkillTools(tools: SkillTools | undefined): string {
   if (!tools?.builtin && !tools?.mcp) {
-    return 'Follows the agent\'s tools'
+    return "Follows the agent's tools"
   }
   const builtin = tools.builtin
-    ? tools.builtin.length > 0 ? countLabel(tools.builtin.length, 'built-in tool') : 'No built-in tools'
-    : 'Agent\'s built-in tools'
-  const mcp = tools.mcp
-    ? tools.mcp.length > 0 ? countLabel(tools.mcp.length, 'MCP server') : 'no MCP servers'
-    : 'agent\'s MCP servers'
+    ? tools.builtin.length > 0
+      ? countLabel(tools.builtin.length, 'built-in tool')
+      : 'No built-in tools'
+    : "Agent's built-in tools"
+  const mcp = tools.mcp ? (tools.mcp.length > 0 ? countLabel(tools.mcp.length, 'MCP server') : 'no MCP servers') : "agent's MCP servers"
   return `${builtin} · ${mcp}`
 }

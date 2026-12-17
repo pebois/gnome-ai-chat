@@ -134,9 +134,11 @@ export class ManageSection<T extends NamedItem> implements ManagedSection {
       getItems: () => {
         return config.source.items
       },
-      groups: config.groups ?? ((items) => {
-        return [{ items }]
-      }),
+      groups:
+        config.groups ??
+        ((items) => {
+          return [{ items }]
+        }),
       matches: config.matches,
       bindRow: config.bindRow,
       canDelete: config.canDelete,
@@ -188,9 +190,11 @@ export class ManageSection<T extends NamedItem> implements ManagedSection {
   }
 
   private _item(id: string | null): T | null {
-    return this._config.source.items.find((item) => {
-      return item.id === id
-    }) ?? null
+    return (
+      this._config.source.items.find((item) => {
+        return item.id === id
+      }) ?? null
+    )
   }
 
   private _names(): string[] {
@@ -291,32 +295,28 @@ export class ManageSection<T extends NamedItem> implements ManagedSection {
     if (!item || !this._config.canDelete(item)) {
       return
     }
-    showDestructiveConfirmation(
-      this._host.window,
-      this._config.labels.deleteHeading,
-      this._config.labels.deleteBody(item.name),
-      () => {
-        const items = this._config.source.items
-        const index = items.findIndex((i) => {
-          return i.id === id
-        })
-        if (index === -1) {
-          return
-        }
-        this._dirtyIds.delete(id)
-        const remaining = items.filter((i) => {
-          return i.id !== id
-        })
-        const nextId = this._selectedId === id
-          ? remaining[Math.max(0, index - 1)]?.id ?? null
-          : this._selectedId
-        this._config.source.remove(id).then(() => {
+    showDestructiveConfirmation(this._host.window, this._config.labels.deleteHeading, this._config.labels.deleteBody(item.name), () => {
+      const items = this._config.source.items
+      const index = items.findIndex((i) => {
+        return i.id === id
+      })
+      if (index === -1) {
+        return
+      }
+      this._dirtyIds.delete(id)
+      const remaining = items.filter((i) => {
+        return i.id !== id
+      })
+      const nextId = this._selectedId === id ? (remaining[Math.max(0, index - 1)]?.id ?? null) : this._selectedId
+      this._config.source
+        .remove(id)
+        .then(() => {
           this._sidebar.refresh(nextId)
-        }).catch((err: unknown) => {
+        })
+        .catch((err: unknown) => {
           this._app.reportError(this._config.labels.saveError, err)
         })
-      }
-    )
+    })
   }
 
   public select(id: string): void {

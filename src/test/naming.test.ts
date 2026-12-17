@@ -33,7 +33,10 @@ describe('naming', () => {
   })
 
   describe('validateItemName', () => {
-    const others = [{ id: 'a', name: 'Coder' }, { id: 'b', name: 'writer' }]
+    const others = [
+      { id: 'a', name: 'Coder' },
+      { id: 'b', name: 'writer' }
+    ]
 
     it('accepts a free valid name', () => {
       expect(validateItemName('planner', 'c', others, rules)).toBeNull()
@@ -52,9 +55,12 @@ describe('naming', () => {
     })
 
     it('uses a custom validity rule when provided', () => {
-      const strict = { ...rules, isValid: (name: string) => {
-        return name.length > 3
-      } }
+      const strict = {
+        ...rules,
+        isValid: (name: string) => {
+          return name.length > 3
+        }
+      }
       expect(validateItemName('abc', 'c', others, strict)).toBe('invalid name')
     })
   })

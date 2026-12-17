@@ -59,6 +59,9 @@ export class ArtifactWindow extends Adw.Window {
   }
 }
 
-GObject.registerClass({
-  GTypeName: 'ArtifactWindow'
-}, ArtifactWindow)
+GObject.registerClass(
+  {
+    GTypeName: 'ArtifactWindow'
+  },
+  ArtifactWindow
+)

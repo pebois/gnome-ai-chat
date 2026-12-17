@@ -91,7 +91,13 @@ export class ToolCallRow {
     this._result = result
     this._status.set_visible_child_name(isToolError(result.content) ? 'failed' : 'done')
     if (durationMs !== undefined) {
-      this._duration.set_label(durationMs < 1000 ? `${Math.round(durationMs)} ms` : durationMs < 60000 ? `${(durationMs / 1000).toFixed(1)} s` : formatDuration(durationMs))
+      this._duration.set_label(
+        durationMs < 1000
+          ? `${Math.round(durationMs)} ms`
+          : durationMs < 60000
+            ? `${(durationMs / 1000).toFixed(1)} s`
+            : formatDuration(durationMs)
+      )
       this._duration.set_visible(true)
     }
   }

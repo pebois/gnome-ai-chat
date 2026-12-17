@@ -14,7 +14,10 @@ export class TableRowItem extends GObject.Object {
 }
 GObject.registerClass(TableRowItem)
 
-export function createTableWidget(headers: string[], rows: string[][]): {
+export function createTableWidget(
+  headers: string[],
+  rows: string[][]
+): {
   widget: Gtk.Widget
   columnView: Gtk.ColumnView
   listStore: Gio.ListStore

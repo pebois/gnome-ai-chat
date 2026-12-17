@@ -19,12 +19,7 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission> = {
   get_app_details: { category: 'apps', prompts: false }
 }
 
-export async function checkToolPermission(
-  app: AppInterface,
-  toolName: string,
-  title = '',
-  body = ''
-): Promise<string | null> {
+export async function checkToolPermission(app: AppInterface, toolName: string, title = '', body = ''): Promise<string | null> {
   const entry = app.tools.get(toolName)
   const tier = entry ? resolveToolTier(entry, app.settings) : null
   if (tier === 'deny') {

@@ -58,10 +58,12 @@ export function showMcpCatalogDialog(parent: Gtk.Widget, onAdd: (entry: McpCatal
     for (const entry of MCP_CATALOG.filter((e) => {
       return e.category === group.category
     })) {
-      prefGroup.add(createEntryRow(entry, home, (picked) => {
-        dialog.close()
-        onAdd(picked)
-      }))
+      prefGroup.add(
+        createEntryRow(entry, home, (picked) => {
+          dialog.close()
+          onAdd(picked)
+        })
+      )
     }
     page.add(prefGroup)
   }

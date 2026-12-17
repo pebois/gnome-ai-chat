@@ -7,9 +7,11 @@ export function selectDefaultModel(availableModels: string[]): string {
   if (!availableModels || availableModels.length === 0) {
     return DEFAULT_CHAT_MODEL
   }
-  if (availableModels.some((m) => {
-    return m.toLowerCase() === DEFAULT_CHAT_MODEL.toLowerCase()
-  })) {
+  if (
+    availableModels.some((m) => {
+      return m.toLowerCase() === DEFAULT_CHAT_MODEL.toLowerCase()
+    })
+  ) {
     return DEFAULT_CHAT_MODEL
   }
   const nonEmbedModel = availableModels.find((n) => {
@@ -135,40 +137,40 @@ export function getLanguageMetadata(lang: string): LanguageMetadata {
   }
 
   const map: Record<string, LanguageMetadata> = {
-    'ts': { id: 'typescript', title: 'TypeScript' },
-    'tsx': { id: 'typescript', title: 'TypeScript (TSX)' },
-    'js': { id: 'javascript', title: 'JavaScript' },
-    'jsx': { id: 'javascript', title: 'JavaScript (JSX)' },
-    'mjs': { id: 'javascript', title: 'JavaScript (ESM)' },
-    'cjs': { id: 'javascript', title: 'JavaScript (CJS)' },
-    'vue': { id: 'javascript', title: 'Vue' },
-    'md': { id: 'markdown', title: 'Markdown' },
-    'mdx': { id: 'markdown', title: 'MDX' },
-    'py': { id: 'python', title: 'Python' },
-    'rs': { id: 'rust', title: 'Rust' },
-    'sh': { id: 'sh', title: 'Shell' },
-    'bash': { id: 'sh', title: 'Bash' },
-    'zsh': { id: 'sh', title: 'Zsh' },
-    'yml': { id: 'yaml', title: 'YAML' },
-    'yaml': { id: 'yaml', title: 'YAML' },
-    'cxx': { id: 'cpp', title: 'C++' },
+    ts: { id: 'typescript', title: 'TypeScript' },
+    tsx: { id: 'typescript', title: 'TypeScript (TSX)' },
+    js: { id: 'javascript', title: 'JavaScript' },
+    jsx: { id: 'javascript', title: 'JavaScript (JSX)' },
+    mjs: { id: 'javascript', title: 'JavaScript (ESM)' },
+    cjs: { id: 'javascript', title: 'JavaScript (CJS)' },
+    vue: { id: 'javascript', title: 'Vue' },
+    md: { id: 'markdown', title: 'Markdown' },
+    mdx: { id: 'markdown', title: 'MDX' },
+    py: { id: 'python', title: 'Python' },
+    rs: { id: 'rust', title: 'Rust' },
+    sh: { id: 'sh', title: 'Shell' },
+    bash: { id: 'sh', title: 'Bash' },
+    zsh: { id: 'sh', title: 'Zsh' },
+    yml: { id: 'yaml', title: 'YAML' },
+    yaml: { id: 'yaml', title: 'YAML' },
+    cxx: { id: 'cpp', title: 'C++' },
     'c++': { id: 'cpp', title: 'C++' },
-    'cpp': { id: 'cpp', title: 'C++' },
-    'rb': { id: 'ruby', title: 'Ruby' },
-    'cs': { id: 'csharp', title: 'C#' },
+    cpp: { id: 'cpp', title: 'C++' },
+    rb: { id: 'ruby', title: 'Ruby' },
+    cs: { id: 'csharp', title: 'C#' },
     'c#': { id: 'csharp', title: 'C#' },
-    'fs': { id: 'fsharp', title: 'F#' },
+    fs: { id: 'fsharp', title: 'F#' },
     'f#': { id: 'fsharp', title: 'F#' },
-    'kt': { id: 'kotlin', title: 'Kotlin' },
-    'html': { id: 'html', title: 'HTML' },
-    'xml': { id: 'xml', title: 'XML' },
-    'json': { id: 'json', title: 'JSON' },
-    'jsonl': { id: 'json', title: 'JSONL' },
-    'css': { id: 'css', title: 'CSS' },
-    'java': { id: 'java', title: 'Java' },
-    'swift': { id: 'swift', title: 'Swift' },
-    'php': { id: 'php', title: 'PHP' },
-    'sql': { id: 'sql', title: 'SQL' }
+    kt: { id: 'kotlin', title: 'Kotlin' },
+    html: { id: 'html', title: 'HTML' },
+    xml: { id: 'xml', title: 'XML' },
+    json: { id: 'json', title: 'JSON' },
+    jsonl: { id: 'json', title: 'JSONL' },
+    css: { id: 'css', title: 'CSS' },
+    java: { id: 'java', title: 'Java' },
+    swift: { id: 'swift', title: 'Swift' },
+    php: { id: 'php', title: 'PHP' },
+    sql: { id: 'sql', title: 'SQL' }
   }
 
   const l = lang.toLowerCase()

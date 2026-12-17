@@ -8,7 +8,14 @@ import type { AppInterface } from '@/lib/app.js'
 import { APPLICATION_ID, DEEPSEARCH_PAGE_MAX_BYTES, VERSION } from '@/lib/constants.js'
 import type { Tool } from '@/lib/providers/index.js'
 import type { SearchResult } from '@/lib/tools/websearch.js'
-import { buildDuckDuckGoUrl, buildWikipediaUrl, mergeResults, parseDuckDuckGoResults, parseWikipediaResults, wikipediaLanguage } from '@/lib/tools/websearch.js'
+import {
+  buildDuckDuckGoUrl,
+  buildWikipediaUrl,
+  mergeResults,
+  parseDuckDuckGoResults,
+  parseWikipediaResults,
+  wikipediaLanguage
+} from '@/lib/tools/websearch.js'
 
 let _session: Soup.Session | undefined
 
@@ -61,7 +68,8 @@ export const fetch_rss_feed: Tool = {
       },
       required: ['url']
     },
-    description: 'Fetches and parses an RSS or Atom feed, returning a structured JSON list of the top 20 items with their titles, links, and descriptions.'
+    description:
+      'Fetches and parses an RSS or Atom feed, returning a structured JSON list of the top 20 items with their titles, links, and descriptions.'
   }
 }
 
@@ -83,7 +91,8 @@ export const web_search: Tool = {
       },
       required: ['query']
     },
-    description: 'Searches the web (encyclopedia articles, official sites and instant answers) and returns the top results as a JSON list of titles, URLs and snippets. Use fetch_web_page to read a result.'
+    description:
+      'Searches the web (encyclopedia articles, official sites and instant answers) and returns the top results as a JSON list of titles, URLs and snippets. Use fetch_web_page to read a result.'
   }
 }
 
@@ -112,10 +121,7 @@ export async function searchWeb(query: string, language: string, cancellable: Gi
   if (ddg.status === 'rejected' && wikipedia.status === 'rejected') {
     throw ddg.reason instanceof Error ? ddg.reason : new Error(String(ddg.reason))
   }
-  return mergeResults([
-    ddg.status === 'fulfilled' ? ddg.value : [],
-    wikipedia.status === 'fulfilled' ? wikipedia.value : []
-  ])
+  return mergeResults([ddg.status === 'fulfilled' ? ddg.value : [], wikipedia.status === 'fulfilled' ? wikipedia.value : []])
 }
 
 export function defaultSearchLanguage(): string {
@@ -203,12 +209,15 @@ export async function handle_fetch_rss_feed(args: Record<string, unknown>): Prom
       const xml = decoder.decode(bytes.toArray())
 
       const items: Record<string, string>[] = []
-      const itemRegex = /<(?:item|entry)>([\s\S]*?)<\/(?:item|entry)>/ig
+      const itemRegex = /<(?:item|entry)>([\s\S]*?)<\/(?:item|entry)>/gi
       let match: RegExpExecArray | null
       let count = 0
 
       const clean = (str: string): string => {
-        return str.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, '').trim()
+        return str
+          .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+          .replace(/<[^>]+>/g, '')
+          .trim()
       }
 
       while ((match = itemRegex.exec(xml)) !== null && count < 20) {

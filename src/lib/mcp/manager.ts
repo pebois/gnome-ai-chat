@@ -44,9 +44,11 @@ export class McpManager implements ItemSource<McpServer> {
 
   public async start(): Promise<void> {
     this.servers = await mcpStore.list()
-    await Promise.allSettled(this.servers.map((server) => {
-      return this._sync(server, false)
-    }))
+    await Promise.allSettled(
+      this.servers.map((server) => {
+        return this._sync(server, false)
+      })
+    )
   }
 
   public async save(server: McpServer): Promise<void> {
@@ -76,9 +78,11 @@ export class McpManager implements ItemSource<McpServer> {
     for (const server of this.servers) {
       this._retries.delete(server.id)
     }
-    await Promise.allSettled(this.servers.map((server) => {
-      return this._sync(server, true)
-    }))
+    await Promise.allSettled(
+      this.servers.map((server) => {
+        return this._sync(server, true)
+      })
+    )
   }
 
   public async test(server: McpServer): Promise<McpToolDefinition[]> {
@@ -125,7 +129,14 @@ export class McpManager implements ItemSource<McpServer> {
     await this.save(server)
   }
 
-  private async _callTool(name: string, server: McpServer, client: McpClient, definition: McpToolDefinition, args: Record<string, unknown>, cancellable?: Gio.Cancellable): Promise<string> {
+  private async _callTool(
+    name: string,
+    server: McpServer,
+    client: McpClient,
+    definition: McpToolDefinition,
+    args: Record<string, unknown>,
+    cancellable?: Gio.Cancellable
+  ): Promise<string> {
     const denied = await checkMcpPermission(this._app, name, server.name, definition.name, args, definition.description)
     if (denied) {
       return denied
@@ -144,9 +155,11 @@ export class McpManager implements ItemSource<McpServer> {
 
   public async shutdown(): Promise<void> {
     this._shuttingDown = true
-    await Promise.allSettled([...this._clients.values()].map((client) => {
-      return client.close()
-    }))
+    await Promise.allSettled(
+      [...this._clients.values()].map((client) => {
+        return client.close()
+      })
+    )
     this._clients.clear()
     this._keys.clear()
     this._connectedAt.clear()
@@ -218,7 +231,13 @@ export class McpManager implements ItemSource<McpServer> {
         names.add(name)
         entries.push({
           name,
-          source: { kind: 'mcp', serverId: id, serverName: server.name, toolName: definition.name, description: definition.description?.trim() || undefined },
+          source: {
+            kind: 'mcp',
+            serverId: id,
+            serverName: server.name,
+            toolName: definition.name,
+            description: definition.description?.trim() || undefined
+          },
           tool: mcpToolToOllamaTool(server.name, definition),
           handler: (_app, args, cancellable) => {
             return this._callTool(name, server, client, definition, args, cancellable)

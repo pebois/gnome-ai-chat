@@ -49,9 +49,11 @@ export async function handle_search_vector_index(app: AppInterface, args: Record
       return 'No relevant files found in the index.'
     }
 
-    return results.map((r) => {
-      return `File: ${r.file_path}\nScore: ${r.score.toFixed(3)}\nContent:\n${r.content}\n---`
-    }).join('\n')
+    return results
+      .map((r) => {
+        return `File: ${r.file_path}\nScore: ${r.score.toFixed(3)}\nContent:\n${r.content}\n---`
+      })
+      .join('\n')
   } catch (e) {
     return `Search failed: ${e instanceof Error ? e.message : String(e)}`
   }
@@ -76,7 +78,8 @@ export const search_files: Tool = {
       },
       required: ['query']
     },
-    description: 'Searches for files in specific user directories. Performs a recursive, case-insensitive partial match limited to a depth of 3 and 20 results.'
+    description:
+      'Searches for files in specific user directories. Performs a recursive, case-insensitive partial match limited to a depth of 3 and 20 results.'
   }
 }
 

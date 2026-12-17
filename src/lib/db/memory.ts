@@ -26,7 +26,9 @@ class MemoryStore {
       const source = db.escape(r.from)
       const target = db.escape(r.to)
       const type = db.escape(r.relationType)
-      const exists = await db.execSql(`SELECT 1 FROM memory_relations WHERE source = '${source}' AND target = '${target}' AND relationType = '${type}' LIMIT 1;`)
+      const exists = await db.execSql(
+        `SELECT 1 FROM memory_relations WHERE source = '${source}' AND target = '${target}' AND relationType = '${type}' LIMIT 1;`
+      )
       if (!exists) {
         await db.execSql(`INSERT INTO memory_relations (source, target, relationType) VALUES ('${source}', '${target}', '${type}');`)
         added.push(r)
@@ -35,7 +37,9 @@ class MemoryStore {
     return added
   }
 
-  public async addObservations(observations: { entityName: string; contents: string[] }[]): Promise<{ entityName: string; added: string[] }[]> {
+  public async addObservations(
+    observations: { entityName: string; contents: string[] }[]
+  ): Promise<{ entityName: string; added: string[] }[]> {
     if (!Array.isArray(observations)) {
       throw new Error('observations must be an array')
     }
@@ -53,7 +57,9 @@ class MemoryStore {
         const contents = Array.isArray(obs.contents) ? obs.contents : []
         for (const content of contents) {
           const contentEscaped = db.escape(content)
-          const obsExists = await db.execSql(`SELECT 1 FROM memory_observations WHERE entityName = '${name}' AND content = '${contentEscaped}' LIMIT 1;`)
+          const obsExists = await db.execSql(
+            `SELECT 1 FROM memory_observations WHERE entityName = '${name}' AND content = '${contentEscaped}' LIMIT 1;`
+          )
           if (!obsExists) {
             await db.execSql(`INSERT INTO memory_observations (entityName, content) VALUES ('${name}', '${contentEscaped}');`)
             added.push(content)
@@ -77,9 +83,11 @@ class MemoryStore {
     if (entityNames.length === 0) {
       return
     }
-    const names = entityNames.map((n) => {
-      return `'${db.escape(n)}'`
-    }).join(',')
+    const names = entityNames
+      .map((n) => {
+        return `'${db.escape(n)}'`
+      })
+      .join(',')
     await db.execSql(`DELETE FROM memory_entities WHERE name IN (${names});`)
     // ON DELETE CASCADE handles observations.
     await db.execSql(`DELETE FROM memory_relations WHERE source IN (${names}) OR target IN (${names});`)
@@ -95,11 +103,15 @@ class MemoryStore {
         continue
       }
       const name = db.escape(del.entityName)
-      const contents = del.observations.map((c) => {
-        return `'${db.escape(c)}'`
-      }).join(',')
+      const contents = del.observations
+        .map((c) => {
+          return `'${db.escape(c)}'`
+        })
+        .join(',')
       if (contents.length > 0) {
-        const stdout = await db.execSql(`DELETE FROM memory_observations WHERE entityName = '${name}' AND content IN (${contents}) RETURNING id;`)
+        const stdout = await db.execSql(
+          `DELETE FROM memory_observations WHERE entityName = '${name}' AND content IN (${contents}) RETURNING id;`
+        )
         if (stdout) {
           deletedCount++
         }
@@ -119,7 +131,9 @@ class MemoryStore {
       const source = db.escape(r.from)
       const target = db.escape(r.to)
       const type = db.escape(r.relationType)
-      const stdout = await db.execSql(`DELETE FROM memory_relations WHERE source = '${source}' AND target = '${target}' AND relationType = '${type}' RETURNING id;`)
+      const stdout = await db.execSql(
+        `DELETE FROM memory_relations WHERE source = '${source}' AND target = '${target}' AND relationType = '${type}' RETURNING id;`
+      )
       if (stdout) {
         deletedCount++
       }
@@ -153,7 +167,7 @@ class MemoryStore {
       }
     }
 
-    const relations: Relation[] = relationsStdout ? JSON.parse(relationsStdout) as Relation[] : []
+    const relations: Relation[] = relationsStdout ? (JSON.parse(relationsStdout) as Relation[]) : []
 
     return { entities: Object.values(entities), relations }
   }
@@ -163,7 +177,10 @@ class MemoryStore {
 
     // Standard text match on entities
     const queryEscaped = db.escape(lowerQuery)
-    const entitiesStdout = await db.execSql(`SELECT name, entityType FROM memory_entities WHERE LOWER(name) LIKE '%${queryEscaped}%' OR LOWER(entityType) LIKE '%${queryEscaped}%';`, ['-json'])
+    const entitiesStdout = await db.execSql(
+      `SELECT name, entityType FROM memory_entities WHERE LOWER(name) LIKE '%${queryEscaped}%' OR LOWER(entityType) LIKE '%${queryEscaped}%';`,
+      ['-json']
+    )
 
     const matchedNames = new Set<string>()
     if (entitiesStdout) {
@@ -192,12 +209,17 @@ class MemoryStore {
       return { entities: [], relations: [] }
     }
 
-    const namesList = names.map((n) => {
-      return `'${db.escape(n)}'`
-    }).join(',')
+    const namesList = names
+      .map((n) => {
+        return `'${db.escape(n)}'`
+      })
+      .join(',')
     const [entitiesStdout, relationsStdout, obsStdout] = await Promise.all([
       db.execSql(`SELECT name, entityType FROM memory_entities WHERE name IN (${namesList});`, ['-json']),
-      db.execSql(`SELECT source as 'from', target as 'to', relationType FROM memory_relations WHERE source IN (${namesList}) AND target IN (${namesList});`, ['-json']),
+      db.execSql(
+        `SELECT source as 'from', target as 'to', relationType FROM memory_relations WHERE source IN (${namesList}) AND target IN (${namesList});`,
+        ['-json']
+      ),
       db.execSql(`SELECT entityName, content FROM memory_observations WHERE entityName IN (${namesList});`, ['-json'])
     ])
 
@@ -218,7 +240,7 @@ class MemoryStore {
       }
     }
 
-    const relations: Relation[] = relationsStdout ? JSON.parse(relationsStdout) as Relation[] : []
+    const relations: Relation[] = relationsStdout ? (JSON.parse(relationsStdout) as Relation[]) : []
 
     return { entities: Object.values(entities), relations }
   }

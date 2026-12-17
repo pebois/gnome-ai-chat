@@ -25,7 +25,10 @@ describe('findToolResult', () => {
   })
 
   it('ignores a result for another tool', () => {
-    const wrong: ChatMessage[] = [{ role: 'assistant', content: '', tool_calls: [a] }, { role: 'tool', tool_name: 'other', content: 'x' }]
+    const wrong: ChatMessage[] = [
+      { role: 'assistant', content: '', tool_calls: [a] },
+      { role: 'tool', tool_name: 'other', content: 'x' }
+    ]
     expect(findToolResult(wrong, a)).toBeUndefined()
   })
 

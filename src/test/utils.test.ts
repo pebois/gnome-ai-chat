@@ -1,4 +1,15 @@
-import { convertMessageToTitle, convertSummaryToTitle, cosineSimilarity, formatDuration, formatModelName, formatRemainingTime, formatSize, getLanguageMetadata, messageDetails, selectDefaultModel } from '@/lib/utils.js'
+import {
+  convertMessageToTitle,
+  convertSummaryToTitle,
+  cosineSimilarity,
+  formatDuration,
+  formatModelName,
+  formatRemainingTime,
+  formatSize,
+  getLanguageMetadata,
+  messageDetails,
+  selectDefaultModel
+} from '@/lib/utils.js'
 
 describe('utils', () => {
   describe('getLanguageMetadata', () => {

@@ -7,10 +7,7 @@ export interface CommandLine {
   subArgs: string
 }
 
-export type CommandInput
-  = | { kind: 'command'; line: string }
-    | { kind: 'message' }
-    | { kind: 'unknown'; name: string; suggestion: string }
+export type CommandInput = { kind: 'command'; line: string } | { kind: 'message' } | { kind: 'unknown'; name: string; suggestion: string }
 
 export const DEEPSEARCH_COMMAND = 'deepsearch'
 
@@ -60,9 +57,11 @@ export function resolveCommandInput(text: string, commands: { name: string; visi
   if (!name || /[^a-z0-9-]/.test(name)) {
     return { kind: 'message' }
   }
-  if (commands.some((c) => {
-    return c.name === name
-  })) {
+  if (
+    commands.some((c) => {
+      return c.name === name
+    })
+  ) {
     return { kind: 'command', line }
   }
   const limit = name.length <= 4 ? 1 : 2

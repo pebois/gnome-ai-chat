@@ -11,7 +11,13 @@ interface PersistedRow {
 }
 
 function rowKey(conversation: Conversation): string {
-  return JSON.stringify([conversation.title, conversation.model, conversation.created_at, conversation.updated_at ?? null, !!conversation.pinned])
+  return JSON.stringify([
+    conversation.title,
+    conversation.model,
+    conversation.created_at,
+    conversation.updated_at ?? null,
+    !!conversation.pinned
+  ])
 }
 
 export class ConversationsStore {
@@ -20,13 +26,24 @@ export class ConversationsStore {
   private _messageWrites: Map<number, Promise<void>> = new Map()
 
   public async getConversations(): Promise<Conversation[]> {
-    const stdout = await db.execSql(`SELECT id, title, model, created_at, updated_at, embeddings, pinned FROM conversations ORDER BY id DESC;`, ['-json'])
+    const stdout = await db.execSql(
+      `SELECT id, title, model, created_at, updated_at, embeddings, pinned FROM conversations ORDER BY id DESC;`,
+      ['-json']
+    )
     this._rows.clear()
     if (!stdout) {
       return []
     }
     try {
-      const rows = JSON.parse(stdout) as { id: number; title: string; model: string; created_at: string; updated_at?: string; embeddings?: string; pinned?: number }[]
+      const rows = JSON.parse(stdout) as {
+        id: number
+        title: string
+        model: string
+        created_at: string
+        updated_at?: string
+        embeddings?: string
+        pinned?: number
+      }[]
       return rows.map((r) => {
         const conversation: Conversation = {
           id: r.id,
@@ -34,7 +51,7 @@ export class ConversationsStore {
           model: r.model,
           created_at: r.created_at,
           updated_at: r.updated_at,
-          embeddings: r.embeddings ? JSON.parse(r.embeddings) as number[] : undefined,
+          embeddings: r.embeddings ? (JSON.parse(r.embeddings) as number[]) : undefined,
           pinned: r.pinned === 1
         }
         this._rows.set(conversation.id, { key: rowKey(conversation), embeddings: conversation.embeddings })
@@ -46,18 +63,22 @@ export class ConversationsStore {
   }
 
   public async saveConversations(conversations: Conversation[]): Promise<void> {
-    const ids = new Set(conversations.map((c) => {
-      return c.id
-    }))
+    const ids = new Set(
+      conversations.map((c) => {
+        return c.id
+      })
+    )
     const removed = [...this._rows.keys()].filter((id) => {
       return !ids.has(id)
     })
-    const changed = conversations.map((c) => {
-      return { conversation: c, row: { key: rowKey(c), embeddings: c.embeddings } }
-    }).filter(({ conversation, row }) => {
-      const previous = this._rows.get(conversation.id)
-      return !previous || previous.key !== row.key || previous.embeddings !== row.embeddings
-    })
+    const changed = conversations
+      .map((c) => {
+        return { conversation: c, row: { key: rowKey(c), embeddings: c.embeddings } }
+      })
+      .filter(({ conversation, row }) => {
+        const previous = this._rows.get(conversation.id)
+        return !previous || previous.key !== row.key || previous.embeddings !== row.embeddings
+      })
 
     if (removed.length === 0 && changed.length === 0) {
       return
@@ -81,7 +102,9 @@ export class ConversationsStore {
 
     for (let i = 0; i < values.length; i += 500) {
       const chunk = values.slice(i, i + 500)
-      sqls.push(`INSERT OR REPLACE INTO conversations (id, title, model, created_at, updated_at, embeddings, pinned) VALUES ${chunk.join(',')};`)
+      sqls.push(
+        `INSERT OR REPLACE INTO conversations (id, title, model, created_at, updated_at, embeddings, pinned) VALUES ${chunk.join(',')};`
+      )
     }
 
     await db.execSql(sqls)
@@ -102,22 +125,35 @@ export class ConversationsStore {
   }
 
   public async getMessages(conversation_id: number): Promise<ChatMessage[]> {
-    const stdout = await db.execSql(`SELECT role, content, images, files, thinking, tool_calls, tool_name, stats, command FROM messages WHERE conversation_id = ${conversation_id} ORDER BY id ASC;`, ['-json'])
+    const stdout = await db.execSql(
+      `SELECT role, content, images, files, thinking, tool_calls, tool_name, stats, command FROM messages WHERE conversation_id = ${conversation_id} ORDER BY id ASC;`,
+      ['-json']
+    )
     if (!stdout) {
       return []
     }
     try {
-      const rows = JSON.parse(stdout) as { role: 'user' | 'assistant' | 'system' | 'tool'; content: string; images?: string; files?: string; thinking?: string; tool_calls?: string; tool_name?: string; stats?: string; command?: string }[]
+      const rows = JSON.parse(stdout) as {
+        role: 'user' | 'assistant' | 'system' | 'tool'
+        content: string
+        images?: string
+        files?: string
+        thinking?: string
+        tool_calls?: string
+        tool_name?: string
+        stats?: string
+        command?: string
+      }[]
       const messages: ChatMessage[] = rows.map((r) => {
         return {
           role: r.role,
           content: r.content,
-          images: r.images ? JSON.parse(r.images) as string[] : undefined,
-          files: r.files ? JSON.parse(r.files) as { name: string; content: string }[] : undefined,
+          images: r.images ? (JSON.parse(r.images) as string[]) : undefined,
+          files: r.files ? (JSON.parse(r.files) as { name: string; content: string }[]) : undefined,
           thinking: r.thinking,
-          tool_calls: r.tool_calls ? JSON.parse(r.tool_calls) as ToolCall[] : undefined,
+          tool_calls: r.tool_calls ? (JSON.parse(r.tool_calls) as ToolCall[]) : undefined,
           tool_name: r.tool_name,
-          stats: r.stats ? JSON.parse(r.stats) as MessageStats : undefined,
+          stats: r.stats ? (JSON.parse(r.stats) as MessageStats) : undefined,
           command: r.command || undefined
         }
       })
@@ -131,9 +167,11 @@ export class ConversationsStore {
   public saveMessages(conversation_id: number, messages: ChatMessage[]): Promise<void> {
     const snapshot = [...messages]
     const previous = this._messageWrites.get(conversation_id) ?? Promise.resolve()
-    const write = previous.catch(() => {}).then(() => {
-      return this._writeMessages(conversation_id, snapshot)
-    })
+    const write = previous
+      .catch(() => {})
+      .then(() => {
+        return this._writeMessages(conversation_id, snapshot)
+      })
     this._messageWrites.set(conversation_id, write)
     const cleanup = (): void => {
       if (this._messageWrites.get(conversation_id) === write) {
@@ -161,7 +199,9 @@ export class ConversationsStore {
     if (!persisted) {
       sqls.push(`DELETE FROM messages WHERE conversation_id = ${conversation_id};`)
     } else if (kept < persisted.length) {
-      sqls.push(`DELETE FROM messages WHERE id IN (SELECT id FROM messages WHERE conversation_id = ${conversation_id} ORDER BY id LIMIT -1 OFFSET ${kept});`)
+      sqls.push(
+        `DELETE FROM messages WHERE id IN (SELECT id FROM messages WHERE conversation_id = ${conversation_id} ORDER BY id LIMIT -1 OFFSET ${kept});`
+      )
     }
 
     const values = messages.slice(kept).map((m) => {
@@ -179,7 +219,9 @@ export class ConversationsStore {
 
     for (let i = 0; i < values.length; i += 500) {
       const chunk = values.slice(i, i + 500)
-      sqls.push(`INSERT INTO messages (conversation_id, role, content, images, files, thinking, tool_calls, tool_name, stats, command) VALUES ${chunk.join(',')};`)
+      sqls.push(
+        `INSERT INTO messages (conversation_id, role, content, images, files, thinking, tool_calls, tool_name, stats, command) VALUES ${chunk.join(',')};`
+      )
     }
 
     if (sqls.length === 0) {
@@ -191,7 +233,13 @@ export class ConversationsStore {
     this._messages.set(conversation_id, messages)
   }
 
-  public async indexConversations(provider: Provider, conversations: Conversation[], force: boolean = false, cancellable?: Gio.Cancellable, onProgress?: (fraction: number) => void): Promise<void> {
+  public async indexConversations(
+    provider: Provider,
+    conversations: Conversation[],
+    force: boolean = false,
+    cancellable?: Gio.Cancellable,
+    onProgress?: (fraction: number) => void
+  ): Promise<void> {
     const total = conversations.length
     if (total === 0) {
       return
@@ -213,9 +261,11 @@ export class ConversationsStore {
 
       const messages = await this.getMessages(conv.id)
       if (messages.length > 0) {
-        const textContent = messages.map((m) => {
-          return m.content
-        }).join('\n')
+        const textContent = messages
+          .map((m) => {
+            return m.content
+          })
+          .join('\n')
         try {
           const response = await provider.embed({
             model: DEFAULT_EMBEDDING_MODEL,
