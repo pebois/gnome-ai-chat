@@ -4,7 +4,8 @@ import { generateId, isValidItemName, type NameRules, uniqueName, validateItemNa
 
 export const SERVER_NAME_RULES: NameRules = {
   noun: 'server',
-  invalidMessage: 'Server name must start with a letter or digit, contain only letters, digits, hyphens or single underscores, and not end with an underscore',
+  invalidMessage:
+    'Server name must start with a letter or digit, contain only letters, digits, hyphens or single underscores, and not end with an underscore',
   isValid: isValidServerName
 }
 
@@ -46,7 +47,10 @@ export function normalizeServer(partial: Partial<McpServer> & { id: string }): M
     env: asRecord(partial.env),
     url: typeof partial.url === 'string' ? partial.url : '',
     headers: asRecord(partial.headers),
-    permission: partial.permission === 'ask' || partial.permission === 'auto-accept' || partial.permission === 'deny' ? partial.permission : 'inherit',
+    permission:
+      partial.permission === 'ask' || partial.permission === 'auto-accept' || partial.permission === 'deny'
+        ? partial.permission
+        : 'inherit',
     timeoutSec: Number.isFinite(timeout) && timeout >= 1 ? Math.floor(timeout) : DEFAULT_MCP_TIMEOUT_SEC,
     disabledTools: asStringArray(partial.disabledTools)
   }
@@ -95,7 +99,7 @@ export function splitArgs(text: string): string[] {
       } else {
         current += ch
       }
-    } else if (ch === '"' || ch === '\'') {
+    } else if (ch === '"' || ch === "'") {
       quote = ch
       hasToken = true
     } else if (ch === '\\' && i + 1 < text.length) {
@@ -123,15 +127,17 @@ export function commandLine(server: McpServer): string[] {
 }
 
 export function joinArgs(args: string[]): string {
-  return args.map((arg) => {
-    if (arg === '') {
-      return '""'
-    }
-    if (/[\s"'\\]/.test(arg)) {
-      return `"${arg.replace(/(["\\])/g, '\\$1')}"`
-    }
-    return arg
-  }).join(' ')
+  return args
+    .map((arg) => {
+      if (arg === '') {
+        return '""'
+      }
+      if (/[\s"'\\]/.test(arg)) {
+        return `"${arg.replace(/(["\\])/g, '\\$1')}"`
+      }
+      return arg
+    })
+    .join(' ')
 }
 
 export function parseKeyValueLines(text: string): Record<string, string> {
@@ -151,9 +157,12 @@ export function parseKeyValueLines(text: string): Record<string, string> {
 }
 
 export function formatKeyValueLines(values: Record<string, string>): string {
-  return Object.keys(values).sort().map((key) => {
-    return `${key}=${values[key]}`
-  }).join('\n')
+  return Object.keys(values)
+    .sort()
+    .map((key) => {
+      return `${key}=${values[key]}`
+    })
+    .join('\n')
 }
 
 export function sanitizeToolName(name: string): string {

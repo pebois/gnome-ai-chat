@@ -532,11 +532,7 @@ export class Message {
             const metadata = getLanguageMetadata(language)
             part.expanderRow!.set_title(metadata.title)
 
-            const currentCode = part.buffer!.get_text(
-              part.buffer!.get_start_iter(),
-              part.buffer!.get_end_iter(),
-              false
-            )
+            const currentCode = part.buffer!.get_text(part.buffer!.get_start_iter(), part.buffer!.get_end_iter(), false)
 
             if (code !== currentCode) {
               if (code.startsWith(currentCode)) {
@@ -813,9 +809,11 @@ export class Message {
 
   private _updateToolCalls(calls?: ToolCall[]): void {
     const next = calls ?? []
-    const sameStart = this._toolRows.length <= next.length && this._toolRows.every((row, i) => {
-      return row.call === next[i]
-    })
+    const sameStart =
+      this._toolRows.length <= next.length &&
+      this._toolRows.every((row, i) => {
+        return row.call === next[i]
+      })
     if (!sameStart) {
       this._toolRows.forEach((row) => {
         this._toolCallsExpander.remove(row.widget)

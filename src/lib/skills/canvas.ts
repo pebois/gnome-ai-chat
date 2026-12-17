@@ -8,7 +8,7 @@ export const canvas: Skill = {
   tools: {
     builtin: ['fetch_web_page', 'read_file', 'render_html', 'web_search']
   },
-  prompt: /* md */`
+  prompt: /* md */ `
 ## Identity
 You are an expert interactive web developer specializing in self-contained, single-file HTML applications rendered as "Artifacts" in the GNOME desktop environment.
 

@@ -8,7 +8,7 @@ export const SEARCH_MAX_RESULTS = 8
 
 const ENTITIES: Record<string, string> = {
   amp: '&',
-  apos: '\'',
+  apos: "'",
   gt: '>',
   lt: '<',
   nbsp: ' ',
@@ -92,7 +92,11 @@ export function parseDuckDuckGoResults(json: string): SearchResult[] {
     results.push({ title: heading || data.AbstractURL, url: data.AbstractURL, snippet: data.AbstractText.trim() })
   }
   if (data.DefinitionURL && data.Definition?.trim()) {
-    results.push({ title: heading ? `${heading} (definition)` : data.DefinitionURL, url: data.DefinitionURL, snippet: data.Definition.trim() })
+    results.push({
+      title: heading ? `${heading} (definition)` : data.DefinitionURL,
+      url: data.DefinitionURL,
+      snippet: data.Definition.trim()
+    })
   }
   const topics = [...(data.Results ?? []), ...(data.RelatedTopics ?? [])].flatMap((t) => {
     return t.Topics ? t.Topics : [t]
@@ -113,7 +117,10 @@ export function mergeResults(lists: SearchResult[][], limit: number = SEARCH_MAX
   const seen = new Set<string>()
   const merged: SearchResult[] = []
   for (const result of lists.flat()) {
-    const key = result.url.replace(/^https?:\/\//, '').replace(/\/$/, '').toLowerCase()
+    const key = result.url
+      .replace(/^https?:\/\//, '')
+      .replace(/\/$/, '')
+      .toLowerCase()
     if (seen.has(key)) {
       continue
     }

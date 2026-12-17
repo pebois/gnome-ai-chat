@@ -164,9 +164,13 @@ export function showStatsDialog(app: AppInterface): void {
     }
   }
 
-  const stopPolling = poll(() => {
-    updateContent()
-  }, 1000, true)
+  const stopPolling = poll(
+    () => {
+      updateContent()
+    },
+    1000,
+    true
+  )
 
   dialog.connect('closed', () => {
     stopPolling()

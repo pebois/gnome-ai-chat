@@ -1,11 +1,19 @@
-import { markdownLinesToPango, markdownToHtml, markdownToPango, pangoEscape, parseCodeBlock, parseMarkdownChunks, parseTable } from '@/lib/parser.js'
+import {
+  markdownLinesToPango,
+  markdownToHtml,
+  markdownToPango,
+  pangoEscape,
+  parseCodeBlock,
+  parseMarkdownChunks,
+  parseTable
+} from '@/lib/parser.js'
 
 describe('parser', () => {
   describe('pangoEscape', () => {
     it('escapes special XML characters', () => {
       expect(pangoEscape('<b>')).toBe('&lt;b&gt;')
       expect(pangoEscape('"quote"')).toBe('&quot;quote&quot;')
-      expect(pangoEscape('\'single\'')).toBe('&#39;single&#39;')
+      expect(pangoEscape("'single'")).toBe('&#39;single&#39;')
       expect(pangoEscape('A & B')).toBe('A &amp; B')
     })
 

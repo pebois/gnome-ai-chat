@@ -326,9 +326,11 @@ function renderSegment(text: string, style: InlineStyle, renderLine: LineRendere
     return renderEmphasis(value, style)
   }
   escaped = escaped.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (_match, label: string, href: string) => {
-    return slot(`<a href="${href.replace(SLOT, (_m, n: string) => {
-      return slots[parseInt(n)].replace(/<[^>]*>/g, '')
-    })}">${inline(label)}</a>`)
+    return slot(
+      `<a href="${href.replace(SLOT, (_m, n: string) => {
+        return slots[parseInt(n)].replace(/<[^>]*>/g, '')
+      })}">${inline(label)}</a>`
+    )
   })
 
   const restore = (value: string): string => {
@@ -438,9 +440,11 @@ export function markdownLinesToPango(text: string): MarkupLine[] {
 }
 
 export function markdownToPango(text: string): string {
-  return markdownLinesToPango(text).map((line) => {
-    return line.markup
-  }).join('\n')
+  return markdownLinesToPango(text)
+    .map((line) => {
+      return line.markup
+    })
+    .join('\n')
 }
 
 export function markdownToHtml(text: string): string {

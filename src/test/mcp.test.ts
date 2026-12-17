@@ -44,7 +44,11 @@ function server(overrides: Partial<McpServer> = {}): McpServer {
 describe('mcp config', () => {
   describe('splitArgs / joinArgs', () => {
     it('splits on whitespace', () => {
-      expect(splitArgs('-y  @modelcontextprotocol/server-filesystem /tmp')).toEqual(['-y', '@modelcontextprotocol/server-filesystem', '/tmp'])
+      expect(splitArgs('-y  @modelcontextprotocol/server-filesystem /tmp')).toEqual([
+        '-y',
+        '@modelcontextprotocol/server-filesystem',
+        '/tmp'
+      ])
     })
 
     it('honors single and double quotes', () => {
@@ -341,7 +345,11 @@ describe('mcp jsonrpc', () => {
 
   describe('mcpToolToOllamaTool', () => {
     it('namespaces the name, prefixes the description and fills schema defaults', () => {
-      const tool = mcpToolToOllamaTool('fs', { name: 'read-file', description: 'Read a file', inputSchema: { type: 'object', $schema: 'x', required: ['path'] } })
+      const tool = mcpToolToOllamaTool('fs', {
+        name: 'read-file',
+        description: 'Read a file',
+        inputSchema: { type: 'object', $schema: 'x', required: ['path'] }
+      })
       expect(tool.type).toBe('function')
       expect(tool.function.name).toBe('mcp__fs__read_file')
       expect(tool.function.description).toBe('[fs] Read a file')
@@ -357,14 +365,23 @@ describe('mcp jsonrpc', () => {
 
   describe('toolResultToString', () => {
     it('joins text blocks', () => {
-      expect(toolResultToString({ content: [{ type: 'text', text: 'a' }, { type: 'text', text: 'b' }] })).toBe('a\nb')
+      expect(
+        toolResultToString({
+          content: [
+            { type: 'text', text: 'a' },
+            { type: 'text', text: 'b' }
+          ]
+        })
+      ).toBe('a\nb')
     })
 
     it('describes binary and resource content', () => {
       expect(toolResultToString({ content: [{ type: 'image', data: 'AAAA', mimeType: 'image/png' }] })).toBe('[image image/png, 3 bytes]')
       expect(toolResultToString({ content: [{ type: 'resource', resource: { uri: 'file:///x', text: 'body' } }] })).toBe('body')
       expect(toolResultToString({ content: [{ type: 'resource', resource: { uri: 'file:///x' } }] })).toBe('[resource file:///x]')
-      expect(toolResultToString({ content: [{ type: 'resource_link', uri: 'file:///y', name: 'y' }] })).toBe('[resource link file:///y (y)]')
+      expect(toolResultToString({ content: [{ type: 'resource_link', uri: 'file:///y', name: 'y' }] })).toBe(
+        '[resource link file:///y (y)]'
+      )
     })
 
     it('prefixes errors and handles empty content', () => {

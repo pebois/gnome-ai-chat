@@ -57,9 +57,17 @@ export class Commands {
     const listKeyCtrl = new Gtk.EventControllerKey()
     listKeyCtrl.connect('key-pressed', (_ctrl, keyval) => {
       const isNav = [
-        Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_Page_Up, Gdk.KEY_Page_Down,
-        Gdk.KEY_Home, Gdk.KEY_End, Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab,
-        Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_Escape
+        Gdk.KEY_Up,
+        Gdk.KEY_Down,
+        Gdk.KEY_Page_Up,
+        Gdk.KEY_Page_Down,
+        Gdk.KEY_Home,
+        Gdk.KEY_End,
+        Gdk.KEY_Tab,
+        Gdk.KEY_ISO_Left_Tab,
+        Gdk.KEY_Return,
+        Gdk.KEY_KP_Enter,
+        Gdk.KEY_Escape
       ].includes(keyval)
 
       if (!isNav) {
@@ -334,11 +342,12 @@ export class Commands {
       const byName = visible.filter((cmd) => {
         return cmd.name.startsWith(filterText)
       })
-      const byDescription = filterText.length < 2
-        ? []
-        : visible.filter((cmd) => {
-            return !byName.includes(cmd) && cmd.description.toLowerCase().includes(filterText)
-          })
+      const byDescription =
+        filterText.length < 2
+          ? []
+          : visible.filter((cmd) => {
+              return !byName.includes(cmd) && cmd.description.toLowerCase().includes(filterText)
+            })
       matches = [...byName, ...byDescription].map((cmd) => {
         return {
           name: cmd.name,
@@ -358,14 +367,17 @@ export class Commands {
       return
     }
 
-    void subCmd.getDynamicMatches(this._app, query).then((matches) => {
-      if (this._updateId !== updateId) {
-        return
-      }
-      this._renderMatches(matches, filterText, query ? 'No matches found' : 'Type to search')
-    }).catch((err) => {
-      console.error(err)
-    })
+    void subCmd
+      .getDynamicMatches(this._app, query)
+      .then((matches) => {
+        if (this._updateId !== updateId) {
+          return
+        }
+        this._renderMatches(matches, filterText, query ? 'No matches found' : 'Type to search')
+      })
+      .catch((err) => {
+        console.error(err)
+      })
   }
 
   private _renderMatches(matches: Match[], filterText: string, emptyHint?: string): void {
@@ -383,8 +395,9 @@ export class Commands {
     }
     this._matchesSource = this._currentSubCommand
 
-    const matchesChanged = matches.length !== this._matches.length
-      || matches.some((m, i) => {
+    const matchesChanged =
+      matches.length !== this._matches.length ||
+      matches.some((m, i) => {
         return m.name !== this._matches[i]?.name
       })
 

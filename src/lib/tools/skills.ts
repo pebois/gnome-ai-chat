@@ -15,12 +15,14 @@ export const run_skill: Tool = {
         },
         task: {
           type: 'string',
-          description: 'Complete, self-contained instructions for the skill. It does not see this conversation, so include every detail it needs.'
+          description:
+            'Complete, self-contained instructions for the skill. It does not see this conversation, so include every detail it needs.'
         }
       },
       required: ['skill', 'task']
     },
-    description: 'Delegates a self-contained task to a specialised skill that runs as a sub-agent with its own instructions and tools, and returns only its final answer.'
+    description:
+      'Delegates a self-contained task to a specialised skill that runs as a sub-agent with its own instructions and tools, and returns only its final answer.'
   }
 }
 

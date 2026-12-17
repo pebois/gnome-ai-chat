@@ -16,9 +16,11 @@ export function isValidItemName(name: string): boolean {
 }
 
 export function uniqueName(base: string, existing: string[]): string {
-  const taken = new Set(existing.map((n) => {
-    return n.toLowerCase()
-  }))
+  const taken = new Set(
+    existing.map((n) => {
+      return n.toLowerCase()
+    })
+  )
   if (!taken.has(base.toLowerCase())) {
     return base
   }

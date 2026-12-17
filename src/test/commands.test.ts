@@ -1,6 +1,13 @@
 import { compressMessages } from '@/lib/agent/compress.js'
 import { NOT_CITED_RESULT } from '@/lib/agent/research.js'
-import { commandArguments, isPromptCommand, messageDisplayText, messageInputText, parseCommandLine, resolveCommandInput } from '@/lib/commands/parse.js'
+import {
+  commandArguments,
+  isPromptCommand,
+  messageDisplayText,
+  messageInputText,
+  parseCommandLine,
+  resolveCommandInput
+} from '@/lib/commands/parse.js'
 import type { ChatMessage, ToolCall } from '@/lib/providers/index.js'
 
 const COMMANDS = [{ name: 'deepsearch' }, { name: 'hn' }, { name: 'ps' }, { name: 'search', visible: false }]
@@ -11,7 +18,12 @@ const call = (name: string, args: Record<string, unknown> = {}): ToolCall => {
 
 describe('parseCommandLine', () => {
   it('splits the name, sub-command and arguments, ignoring repeated spaces', () => {
-    expect(parseCommandLine('/HN   custom   gnome  shell ')).toEqual({ name: 'hn', args: 'custom   gnome  shell', sub: 'custom', subArgs: 'gnome  shell' })
+    expect(parseCommandLine('/HN   custom   gnome  shell ')).toEqual({
+      name: 'hn',
+      args: 'custom   gnome  shell',
+      sub: 'custom',
+      subArgs: 'gnome  shell'
+    })
   })
 
   it('handles a bare name', () => {
@@ -32,7 +44,10 @@ describe('commandArguments', () => {
 
 describe('resolveCommandInput', () => {
   it('routes known commands, including hidden ones', () => {
-    expect(resolveCommandInput('/deepsearch why  is the sky blue', COMMANDS)).toEqual({ kind: 'command', line: 'deepsearch why  is the sky blue' })
+    expect(resolveCommandInput('/deepsearch why  is the sky blue', COMMANDS)).toEqual({
+      kind: 'command',
+      line: 'deepsearch why  is the sky blue'
+    })
     expect(resolveCommandInput('/search', COMMANDS)).toEqual({ kind: 'command', line: 'search' })
   })
 

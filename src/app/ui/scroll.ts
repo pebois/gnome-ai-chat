@@ -85,13 +85,7 @@ export class ScrollManager {
 
     const target = Adw.PropertyAnimationTarget.new(this._adj, 'value')
 
-    this._animation = Adw.TimedAnimation.new(
-      this._scrolledWindow,
-      start,
-      max,
-      300,
-      target
-    )
+    this._animation = Adw.TimedAnimation.new(this._scrolledWindow, start, max, 300, target)
     this._animation.easing = Adw.Easing.EASE_IN_OUT_CUBIC
 
     this._animation.connect('done', () => {

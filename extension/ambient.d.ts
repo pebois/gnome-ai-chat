@@ -4,10 +4,10 @@ declare module 'resource:///org/gnome/shell/extensions/extension.js' {
   export class Extension {
     uuid: string
     metadata: {
-      'name': string
-      'description': string
-      'uuid': string
-      'url': string
+      name: string
+      description: string
+      uuid: string
+      url: string
       'settings-schema'?: string
     }
 
@@ -25,13 +25,7 @@ declare module 'resource:///org/gnome/shell/ui/main.js' {
     addToStatusArea(role: string, indicator: unknown, position?: number, container?: unknown): unknown
   }
   export const wm: {
-    addKeybinding(
-      name: string,
-      settings: Gio.Settings,
-      flags: Meta.KeyBindingFlags,
-      modes: Shell.ActionMode,
-      handler: () => void
-    ): number
+    addKeybinding(name: string, settings: Gio.Settings, flags: Meta.KeyBindingFlags, modes: Shell.ActionMode, handler: () => void): number
     removeKeybinding(name: string): void
   }
 }
@@ -86,7 +80,6 @@ declare module 'gi://Shell' {
 }
 
 declare module 'gi://Meta' {
-
   export enum KeyBindingFlags {
     NONE = 0
   }

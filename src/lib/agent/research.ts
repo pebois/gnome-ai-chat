@@ -30,9 +30,45 @@ const DROPPED_ELEMENTS = ['script', 'style', 'noscript', 'svg', 'nav', 'header',
 const BLOCK_TAGS = /<\/?(?:p|div|li|ul|ol|h[1-6]|br|tr|table|section|article|main|blockquote|pre|dd|dt|figcaption)\b[^>]*>/gi
 
 const STOP_WORDS = new Set([
-  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'de', 'des', 'du', 'est', 'et', 'for', 'from', 'how', 'in', 'is', 'it',
-  'la', 'le', 'les', 'of', 'on', 'or', 'pour', 'que', 'qui', 'the', 'to', 'un', 'une', 'what', 'when', 'where', 'which',
-  'who', 'why', 'with'
+  'a',
+  'an',
+  'and',
+  'are',
+  'as',
+  'at',
+  'be',
+  'by',
+  'de',
+  'des',
+  'du',
+  'est',
+  'et',
+  'for',
+  'from',
+  'how',
+  'in',
+  'is',
+  'it',
+  'la',
+  'le',
+  'les',
+  'of',
+  'on',
+  'or',
+  'pour',
+  'que',
+  'qui',
+  'the',
+  'to',
+  'un',
+  'une',
+  'what',
+  'when',
+  'where',
+  'which',
+  'who',
+  'why',
+  'with'
 ])
 
 export function htmlToText(html: string): PageText {
@@ -184,13 +220,17 @@ export function buildPlanPrompt(question: string, context: string): string {
     'Write the queries in the language most likely to give good results.',
     context ? `Recent conversation, for context:\n${context}` : '',
     `Research question: ${question}`
-  ].filter(Boolean).join('\n\n')
+  ]
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 export function buildFollowUpPrompt(question: string, sources: ResearchSource[]): string {
-  const digest = sources.map((s, i) => {
-    return `[${i + 1}] ${s.title}\n${s.passages.join('\n').slice(0, 600)}`
-  }).join('\n\n')
+  const digest = sources
+    .map((s, i) => {
+      return `[${i + 1}] ${s.title}\n${s.passages.join('\n').slice(0, 600)}`
+    })
+    .join('\n\n')
   return [
     `Research question: ${question}`,
     `Passages found so far:\n${digest || '(none)'}`,
@@ -220,7 +260,9 @@ export function buildReportPrompt(question: string, sources: ResearchSource[], s
     snippetsOnly
       ? `Write the answer now. End with a "## Sources" section that repeats exactly this list:\n${list.join('\n')}`
       : 'Write the answer now. Do not add a sources or references list at the end: the app shows the numbered sources below the answer.'
-  ].filter(Boolean).join('\n\n')
+  ]
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 export async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
@@ -254,9 +296,11 @@ export function describeSearchResults(results: SearchResult[]): string {
   if (results.length === 0) {
     return 'No results.'
   }
-  const text = results.map((r, i) => {
-    return `${i + 1}. ${r.title || r.url}\n   ${r.url}${r.snippet ? `\n   ${r.snippet}` : ''}`
-  }).join('\n')
+  const text = results
+    .map((r, i) => {
+      return `${i + 1}. ${r.title || r.url}\n   ${r.url}${r.snippet ? `\n   ${r.snippet}` : ''}`
+    })
+    .join('\n')
   return text.length > RESEARCH_SEARCH_RESULT_CHARS ? `${text.slice(0, RESEARCH_SEARCH_RESULT_CHARS)}…` : text
 }
 
@@ -264,7 +308,9 @@ export function describeSources(sources: ResearchSource[]): string {
   if (sources.length === 0) {
     return 'No relevant passages found.'
   }
-  return sources.map((s, i) => {
-    return `[${i + 1}] ${s.title || s.url} — ${s.url} (${s.passages.length} passages)`
-  }).join('\n')
+  return sources
+    .map((s, i) => {
+      return `[${i + 1}] ${s.title || s.url} — ${s.url} (${s.passages.length} passages)`
+    })
+    .join('\n')
 }

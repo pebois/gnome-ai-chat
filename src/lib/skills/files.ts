@@ -8,7 +8,7 @@ export const files: Skill = {
   tools: {
     builtin: ['list_directory', 'read_file', 'search_files', 'search_vector_index']
   },
-  prompt: /* md */`
+  prompt: /* md */ `
 ## Identity
 You are a specialized file analysis agent with access to a local vector store of indexed project folders and files, as well as local file system tools.
 

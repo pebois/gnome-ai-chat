@@ -4,9 +4,12 @@ import { isToolError } from '@/lib/tools/labels.js'
 import { findToolResult } from '@/lib/tools/results.js'
 
 function isResearch(message: ChatMessage): boolean {
-  return message.role === 'assistant' && !!message.tool_calls?.some((call) => {
-    return call.function.name === 'deepsearch_plan'
-  })
+  return (
+    message.role === 'assistant' &&
+    !!message.tool_calls?.some((call) => {
+      return call.function.name === 'deepsearch_plan'
+    })
+  )
 }
 
 function isCitedPage(messages: ChatMessage[], call: ToolCall): ChatMessage | undefined {
@@ -14,7 +17,12 @@ function isCitedPage(messages: ChatMessage[], call: ToolCall): ChatMessage | und
     return undefined
   }
   const result = findToolResult(messages, call)
-  if (!result || isToolError(result.content) || result.content.startsWith(CANCELLED_RESULT) || result.content.startsWith(NOT_CITED_RESULT)) {
+  if (
+    !result ||
+    isToolError(result.content) ||
+    result.content.startsWith(CANCELLED_RESULT) ||
+    result.content.startsWith(NOT_CITED_RESULT)
+  ) {
     return undefined
   }
   return result
@@ -37,12 +45,17 @@ export function compressMessages(messages: ChatMessage[]): ChatMessage[] {
         return result ? [{ call, result }] : []
       })
       if (pages.length > 0) {
-        compressed.push({ ...rest, tool_calls: pages.map((p) => {
-          return p.call
-        }) })
-        compressed.push(...pages.map((p) => {
-          return p.result
-        }))
+        compressed.push({
+          ...rest,
+          tool_calls: pages.map((p) => {
+            return p.call
+          })
+        })
+        compressed.push(
+          ...pages.map((p) => {
+            return p.result
+          })
+        )
       }
       continue
     }

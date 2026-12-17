@@ -50,12 +50,12 @@ export interface McpToolsListResult {
   nextCursor?: string
 }
 
-export type McpContent
-  = { type: 'text'; text: string }
-    | { type: 'image'; data: string; mimeType: string }
-    | { type: 'audio'; data: string; mimeType: string }
-    | { type: 'resource'; resource: { uri: string; text?: string; mimeType?: string; blob?: string } }
-    | { type: 'resource_link'; uri: string; name?: string; description?: string }
+export type McpContent =
+  | { type: 'text'; text: string }
+  | { type: 'image'; data: string; mimeType: string }
+  | { type: 'audio'; data: string; mimeType: string }
+  | { type: 'resource'; resource: { uri: string; text?: string; mimeType?: string; blob?: string } }
+  | { type: 'resource_link'; uri: string; name?: string; description?: string }
 
 export interface McpToolResult {
   content?: McpContent[]
@@ -209,7 +209,7 @@ export function mcpToolToOllamaTool(serverName: string, definition: McpToolDefin
 }
 
 function approximateBase64Bytes(data: string): number {
-  return Math.floor(data.length * 3 / 4)
+  return Math.floor((data.length * 3) / 4)
 }
 
 function contentToString(content: McpContent): string {

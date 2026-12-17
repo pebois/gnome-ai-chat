@@ -77,10 +77,15 @@ export function handle_calculate(args: Record<string, unknown>): string {
   }
 
   switch (operator) {
-    case '+': return String(left + right)
-    case '-': return String(left - right)
-    case '*': return String(left * right)
-    case '/': return right === 0 ? 'Error: Division by zero' : String(left / right)
-    default: return `Error: Unknown operator ${operator}`
+    case '+':
+      return String(left + right)
+    case '-':
+      return String(left - right)
+    case '*':
+      return String(left * right)
+    case '/':
+      return right === 0 ? 'Error: Division by zero' : String(left / right)
+    default:
+      return `Error: Unknown operator ${operator}`
   }
 }

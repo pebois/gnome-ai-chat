@@ -1,11 +1,43 @@
-import { areToolsEnabled, formatToolTitle, isCommandAvailable, isGroupEnabled, isToolEnabled, setGroupEnabled, setToolEnabled, TOOL_GROUPS } from '@/lib/tools/groups.js'
+import {
+  areToolsEnabled,
+  formatToolTitle,
+  isCommandAvailable,
+  isGroupEnabled,
+  isToolEnabled,
+  setGroupEnabled,
+  setToolEnabled,
+  TOOL_GROUPS
+} from '@/lib/tools/groups.js'
 
 const BUILT_IN_TOOLS = [
-  'add_observations', 'calculate', 'create_entities', 'create_relations', 'delete_entities', 'delete_observations',
-  'delete_relations', 'fetch_rss_feed', 'fetch_web_page', 'get_app_details', 'get_current_datetime', 'get_system_info',
-  'get_user_timezone', 'launch_app', 'launch_app_action', 'list_directory', 'list_installed_apps', 'open_nodes',
-  'read_file', 'read_graph', 'render_html', 'roll_die', 'run_shell_command', 'search_files', 'search_nodes',
-  'search_vector_index', 'web_search', 'write_file'
+  'add_observations',
+  'calculate',
+  'create_entities',
+  'create_relations',
+  'delete_entities',
+  'delete_observations',
+  'delete_relations',
+  'fetch_rss_feed',
+  'fetch_web_page',
+  'get_app_details',
+  'get_current_datetime',
+  'get_system_info',
+  'get_user_timezone',
+  'launch_app',
+  'launch_app_action',
+  'list_directory',
+  'list_installed_apps',
+  'open_nodes',
+  'read_file',
+  'read_graph',
+  'render_html',
+  'roll_die',
+  'run_shell_command',
+  'search_files',
+  'search_nodes',
+  'search_vector_index',
+  'web_search',
+  'write_file'
 ]
 
 function group(id: string) {

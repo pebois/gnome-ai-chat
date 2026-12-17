@@ -1,4 +1,10 @@
-import { CONTEXT_CHARS_PER_TOKEN, CONTEXT_IMAGE_TOKENS, CONTEXT_RESPONSE_RESERVE_RATIO, OLD_TOOL_RESULT_MAX_CHARS, TOOL_RESULT_MAX_CHARS } from '@/lib/constants.js'
+import {
+  CONTEXT_CHARS_PER_TOKEN,
+  CONTEXT_IMAGE_TOKENS,
+  CONTEXT_RESPONSE_RESERVE_RATIO,
+  OLD_TOOL_RESULT_MAX_CHARS,
+  TOOL_RESULT_MAX_CHARS
+} from '@/lib/constants.js'
 import type { ChatMessage, Tool } from '@/lib/providers/index.js'
 import { collectSources } from '@/lib/sources.js'
 
@@ -100,9 +106,11 @@ export function slimTurn(turn: ChatMessage[]): ChatMessage[] {
     }
     const { thinking: _thinking, tool_calls: _toolCalls, ...rest } = message
     if (index === replyIndex && sources.length > 0) {
-      const list = sources.map((s, i) => {
-        return s.kind === 'web' && s.label !== s.target ? `[${i + 1}] ${s.label} — ${s.target}` : `[${i + 1}] ${s.target}`
-      }).join('\n')
+      const list = sources
+        .map((s, i) => {
+          return s.kind === 'web' && s.label !== s.target ? `[${i + 1}] ${s.label} — ${s.target}` : `[${i + 1}] ${s.target}`
+        })
+        .join('\n')
       slim.push({ ...rest, content: `${rest.content.trimEnd()}\n\nSources:\n${list}` })
     } else {
       slim.push(rest)

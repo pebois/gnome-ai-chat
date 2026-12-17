@@ -233,7 +233,7 @@ export class History {
     })
     const keys = new Gtk.EventControllerKey()
     keys.connect('key-pressed', (_ctrl: Gtk.EventControllerKey, keyval: number, _code: number, state: Gdk.ModifierType) => {
-      if ((keyval === Gdk.KEY_Return || keyval === Gdk.KEY_KP_Enter) && (state & Gdk.ModifierType.SHIFT_MASK)) {
+      if ((keyval === Gdk.KEY_Return || keyval === Gdk.KEY_KP_Enter) && state & Gdk.ModifierType.SHIFT_MASK) {
         this.findStep(-1)
         return true
       }

@@ -16,9 +16,14 @@ export const clear: Command = {
     if (!app.isLoaded || count === 0) {
       return
     }
-    showDestructiveConfirmation(app.window, `Clear ${count} message${count === 1 ? '' : 's'}?`, 'All messages in this conversation will be deleted. This cannot be undone.', () => {
-      return app.chat.clearAllMessages()
-    })
+    showDestructiveConfirmation(
+      app.window,
+      `Clear ${count} message${count === 1 ? '' : 's'}?`,
+      'All messages in this conversation will be deleted. This cannot be undone.',
+      () => {
+        return app.chat.clearAllMessages()
+      }
+    )
   }
 }
 
@@ -68,14 +73,19 @@ export const compress: Command = {
     if (!conversation || conversation.messages.length === 0) {
       return
     }
-    showDestructiveConfirmation(app.window, 'Compress conversation?', 'Thinking and tool calls are removed from every reply. Pages cited by a deep search are kept as sources. This cannot be undone.', async () => {
-      conversation.messages = compressMessages(conversation.messages)
-      if (!await app.persistConversation(conversation)) {
-        return
+    showDestructiveConfirmation(
+      app.window,
+      'Compress conversation?',
+      'Thinking and tool calls are removed from every reply. Pages cited by a deep search are kept as sources. This cannot be undone.',
+      async () => {
+        conversation.messages = compressMessages(conversation.messages)
+        if (!(await app.persistConversation(conversation))) {
+          return
+        }
+        app.chat.loadMessages(conversation)
+        app.showToast('Conversation compressed')
       }
-      app.chat.loadMessages(conversation)
-      app.showToast('Conversation compressed')
-    })
+    )
   }
 }
 
@@ -120,7 +130,10 @@ export const hn: Command = {
       return
     }
     const command = ['hn', subCommand, subCommand === 'custom' ? subArgs : ''].filter(Boolean).join(' ')
-    return app.chat.sendPrompt(`Use fetch_rss_feed on ${url} to get the latest Hacker News headlines. Please summarize all of the headlines and present them with an informative tone.`, command)
+    return app.chat.sendPrompt(
+      `Use fetch_rss_feed on ${url} to get the latest Hacker News headlines. Please summarize all of the headlines and present them with an informative tone.`,
+      command
+    )
   }
 }
 

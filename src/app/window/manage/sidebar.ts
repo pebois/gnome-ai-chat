@@ -100,7 +100,7 @@ export class ItemSidebar<T extends NamedItem> {
       if (this._refreshing) {
         return
       }
-      this._selectedId = row ? this._rowToId.get(row) ?? null : null
+      this._selectedId = row ? (this._rowToId.get(row) ?? null) : null
       this._options.onSelected(this._selectedId)
     })
   }
@@ -172,11 +172,13 @@ export class ItemSidebar<T extends NamedItem> {
       box.append(action)
     }
 
-    this._listBox.append(new Gtk.ListBoxRow({
-      child: box,
-      activatable: false,
-      selectable: false
-    }))
+    this._listBox.append(
+      new Gtk.ListBoxRow({
+        child: box,
+        activatable: false,
+        selectable: false
+      })
+    )
   }
 
   private _addRow(item: T): void {
@@ -187,9 +189,11 @@ export class ItemSidebar<T extends NamedItem> {
 
     if (this._options.canDelete(item)) {
       const actionGroup = new Gio.SimpleActionGroup()
-      actionGroup.add_action(createSimpleAction('delete', () => {
-        return this._options.onDelete(item.id)
-      }))
+      actionGroup.add_action(
+        createSimpleAction('delete', () => {
+          return this._options.onDelete(item.id)
+        })
+      )
       row.insert_action_group('item', actionGroup)
       const menu = new Gio.Menu()
       menu.append_item(createMenuItem(this._options.deleteLabel, 'item.delete', 'user-trash-symbolic'))

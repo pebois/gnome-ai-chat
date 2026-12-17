@@ -14,7 +14,10 @@ describe('normalizeAgents', () => {
   })
 
   it('prefers stored profiles over the old list', () => {
-    const agents = normalizeAgents({ main: { disabledServers: ['s1', 's1'], disabledSkills: 'x' }, sub: { disabledTools: ['calculate'] } }, ['write_file'])
+    const agents = normalizeAgents(
+      { main: { disabledServers: ['s1', 's1'], disabledSkills: 'x' }, sub: { disabledTools: ['calculate'] } },
+      ['write_file']
+    )
     expect(agents.main).toEqual({ disabledTools: [], disabledServers: ['s1'], disabledSkills: [] })
     expect(agents.sub).toEqual({ disabledTools: ['calculate'], disabledServers: [], disabledSkills: [] })
   })

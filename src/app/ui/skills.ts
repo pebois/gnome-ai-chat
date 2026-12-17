@@ -44,9 +44,17 @@ export class Skills {
     const listKeyCtrl = new Gtk.EventControllerKey()
     listKeyCtrl.connect('key-pressed', (_ctrl, keyval) => {
       const isNav = [
-        Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_Page_Up, Gdk.KEY_Page_Down,
-        Gdk.KEY_Home, Gdk.KEY_End, Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab,
-        Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_Escape
+        Gdk.KEY_Up,
+        Gdk.KEY_Down,
+        Gdk.KEY_Page_Up,
+        Gdk.KEY_Page_Down,
+        Gdk.KEY_Home,
+        Gdk.KEY_End,
+        Gdk.KEY_Tab,
+        Gdk.KEY_ISO_Left_Tab,
+        Gdk.KEY_Return,
+        Gdk.KEY_KP_Enter,
+        Gdk.KEY_Escape
       ].includes(keyval)
 
       if (!isNav) {
@@ -195,8 +203,9 @@ export class Skills {
       return
     }
 
-    const matchesChanged = matches.length !== this._matches.length
-      || matches.some((m, i) => {
+    const matchesChanged =
+      matches.length !== this._matches.length ||
+      matches.some((m, i) => {
         return m.name !== this._matches[i]?.name
       })
 
@@ -257,9 +266,10 @@ export class Skills {
         if (titleLabel) {
           const name = skill.name
           const filterLower = filterText.toLowerCase()
-          const highlighted = filterLower.length > 0
-            ? `<b>${pangoEscape(name.slice(0, filterLower.length))}</b>${pangoEscape(name.slice(filterLower.length))}`
-            : pangoEscape(name)
+          const highlighted =
+            filterLower.length > 0
+              ? `<b>${pangoEscape(name.slice(0, filterLower.length))}</b>${pangoEscape(name.slice(filterLower.length))}`
+              : pangoEscape(name)
           titleLabel.set_markup(highlighted)
         }
       }

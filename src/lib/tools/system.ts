@@ -7,7 +7,7 @@ export const get_system_info: Tool = {
   function: {
     name: 'get_system_info',
     parameters: {},
-    description: 'Returns information about the user\'s system, including OS, kernel version, hostname, and CPU architecture.'
+    description: "Returns information about the user's system, including OS, kernel version, hostname, and CPU architecture."
   }
 }
 

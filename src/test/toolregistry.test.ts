@@ -1,5 +1,13 @@
 import type { AgentProfile, PermissionCategory, PermissionTier } from '@/lib/db/types.js'
-import { advertisedEntries, canRunInParallel, isEntryAllowed, isEntryEnabled, resolveToolTier, type ToolEntry, ToolRegistry } from '@/lib/tools/registry.js'
+import {
+  advertisedEntries,
+  canRunInParallel,
+  isEntryAllowed,
+  isEntryEnabled,
+  resolveToolTier,
+  type ToolEntry,
+  ToolRegistry
+} from '@/lib/tools/registry.js'
 
 function builtin(name: string, partial: Partial<ToolEntry> = {}): ToolEntry {
   return {
@@ -104,7 +112,10 @@ describe('isEntryAllowed', () => {
   })
 
   it('lets a custom list replace the profile', () => {
-    const access = { profile: profile({ disabledTools: ['read_file'], disabledServers: ['fs'] }), custom: { builtin: ['read_file'], mcp: ['fs'] } }
+    const access = {
+      profile: profile({ disabledTools: ['read_file'], disabledServers: ['fs'] }),
+      custom: { builtin: ['read_file'], mcp: ['fs'] }
+    }
     expect(isEntryAllowed(builtin('read_file'), access)).toBe(true)
     expect(isEntryAllowed(builtin('write_file'), access)).toBe(false)
     expect(isEntryAllowed(mcp('fs', 'read'), access)).toBe(true)
@@ -131,20 +142,42 @@ describe('advertisedEntries', () => {
   ]
 
   it('hides turned-off, detached and denied tools', () => {
-    expect(names(advertisedEntries(entries, { permissions: permissions() }, { profile: profile() }))).toEqual(['calculate', 'write_file', 'mcp__fs__read'])
-    expect(names(advertisedEntries(entries, { permissions: permissions({ files: 'deny' }) }, { profile: profile({ disabledTools: ['calculate'] }) }))).toEqual(['mcp__fs__read'])
-    expect(names(advertisedEntries(entries, { permissions: permissions({ mcp: 'deny' }) }, { profile: profile() }))).toEqual(['calculate', 'write_file'])
-    expect(names(advertisedEntries(entries, { permissions: permissions() }, { profile: profile({ disabledServers: ['fs'] }) }))).toEqual(['calculate', 'write_file'])
+    expect(names(advertisedEntries(entries, { permissions: permissions() }, { profile: profile() }))).toEqual([
+      'calculate',
+      'write_file',
+      'mcp__fs__read'
+    ])
+    expect(
+      names(
+        advertisedEntries(entries, { permissions: permissions({ files: 'deny' }) }, { profile: profile({ disabledTools: ['calculate'] }) })
+      )
+    ).toEqual(['mcp__fs__read'])
+    expect(names(advertisedEntries(entries, { permissions: permissions({ mcp: 'deny' }) }, { profile: profile() }))).toEqual([
+      'calculate',
+      'write_file'
+    ])
+    expect(names(advertisedEntries(entries, { permissions: permissions() }, { profile: profile({ disabledServers: ['fs'] }) }))).toEqual([
+      'calculate',
+      'write_file'
+    ])
   })
 
   it('applies the custom list of a skill instead of the profile', () => {
     const detached = profile({ disabledTools: ['calculate'] })
-    expect(names(advertisedEntries(entries, { permissions: permissions() }, { profile: detached, custom: { builtin: ['calculate'], mcp: [] } }))).toEqual(['calculate'])
-    expect(names(advertisedEntries(entries, { permissions: permissions() }, { profile: detached, custom: { builtin: ['calculate'] } }))).toEqual(['calculate', 'mcp__fs__read'])
+    expect(
+      names(advertisedEntries(entries, { permissions: permissions() }, { profile: detached, custom: { builtin: ['calculate'], mcp: [] } }))
+    ).toEqual(['calculate'])
+    expect(
+      names(advertisedEntries(entries, { permissions: permissions() }, { profile: detached, custom: { builtin: ['calculate'] } }))
+    ).toEqual(['calculate', 'mcp__fs__read'])
   })
 
   it('never offers an MCP tool turned off on its server', () => {
-    expect(names(advertisedEntries(entries, { permissions: permissions() }, { profile: profile(), custom: { mcp: ['fs'] } }))).toEqual(['calculate', 'write_file', 'mcp__fs__read'])
+    expect(names(advertisedEntries(entries, { permissions: permissions() }, { profile: profile(), custom: { mcp: ['fs'] } }))).toEqual([
+      'calculate',
+      'write_file',
+      'mcp__fs__read'
+    ])
   })
 })
 

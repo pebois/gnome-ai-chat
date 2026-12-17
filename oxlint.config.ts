@@ -32,5 +32,14 @@ export default defineConfig({
 
     'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }]
   },
-  ignorePatterns: ['dist/**', 'node_modules/**', '.flatpak-builder/**', '.flatpak-builddir/**', '.flatpak-repo/**', '.worktrees/**', 'extension/*.js', 'scripts/**']
+  ignorePatterns: [
+    'dist/**',
+    'node_modules/**',
+    '.flatpak-builder/**',
+    '.flatpak-builddir/**',
+    '.flatpak-repo/**',
+    '.worktrees/**',
+    'extension/*.js',
+    'scripts/**'
+  ]
 })

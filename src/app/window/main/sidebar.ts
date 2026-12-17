@@ -101,10 +101,9 @@ export class Sidebar {
       tooltip_text: 'New chat (Ctrl+N)'
     })
     newChatButton.connect('clicked', () => {
-      this.createNewConversation()
-        .catch((err) => {
-          console.error('Failed to create new conversation:', err)
-        })
+      this.createNewConversation().catch((err) => {
+        console.error('Failed to create new conversation:', err)
+      })
     })
     navigationHeader.pack_start(newChatButton)
 
@@ -186,7 +185,7 @@ export class Sidebar {
         if (date1 !== date2) {
           return date2 - date1
         }
-        return r1.conversation.id > r2.conversation.id ? -1 : (r1.conversation.id < r2.conversation.id ? 1 : 0)
+        return r1.conversation.id > r2.conversation.id ? -1 : r1.conversation.id < r2.conversation.id ? 1 : 0
       }
       return 0
     })

@@ -51,9 +51,11 @@ export class Images {
         menu.append_item(createMenuItem('Download Image', 'image.download', 'document-save-symbolic'))
 
         const actionGroup = new Gio.SimpleActionGroup()
-        actionGroup.add_action(createSimpleAction('download', () => {
-          downloadImage(app.window, base64)
-        }))
+        actionGroup.add_action(
+          createSimpleAction('download', () => {
+            downloadImage(app.window, base64)
+          })
+        )
 
         const popover = Gtk.PopoverMenu.new_from_model(menu)
         popover.set_parent(canvas)

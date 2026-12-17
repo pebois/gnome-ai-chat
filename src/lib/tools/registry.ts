@@ -4,9 +4,7 @@ import type { AppInterface } from '@/lib/app.js'
 import type { AgentProfile, PermissionCategory, PermissionTier, Settings, SkillTools } from '@/lib/db/types.js'
 import type { Tool } from '@/lib/providers/index.js'
 
-export type ToolSource
-  = { kind: 'builtin' }
-    | { kind: 'mcp'; serverId: string; serverName: string; toolName: string; description?: string }
+export type ToolSource = { kind: 'builtin' } | { kind: 'mcp'; serverId: string; serverName: string; toolName: string; description?: string }
 
 export type ToolHandler = (app: AppInterface, args: Record<string, unknown>, cancellable?: Gio.Cancellable) => string | Promise<string>
 
@@ -79,9 +77,7 @@ export function isEntryAllowed(entry: ToolEntry, access: ToolAccess): boolean {
       ? access.custom.mcp.includes(entry.source.serverId)
       : !access.profile.disabledServers.includes(entry.source.serverId)
   }
-  return access.custom?.builtin
-    ? access.custom.builtin.includes(entry.name)
-    : !access.profile.disabledTools.includes(entry.name)
+  return access.custom?.builtin ? access.custom.builtin.includes(entry.name) : !access.profile.disabledTools.includes(entry.name)
 }
 
 export function advertisedEntries(entries: ToolEntry[], settings: TierSettings, access: ToolAccess): ToolEntry[] {

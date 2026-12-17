@@ -126,11 +126,7 @@ export default class GnomeAiChatExtension extends Extension {
   }
 
   private _newConversation(): void {
-    const actionGroup = Gio.DBusActionGroup.get(
-      Gio.DBus.session,
-      DBUS_BUS_NAME,
-      DBUS_OBJECT_PATH
-    )
+    const actionGroup = Gio.DBusActionGroup.get(Gio.DBus.session, DBUS_BUS_NAME, DBUS_OBJECT_PATH)
     actionGroup.activate_action(ACTION_NEW_CONVERSATION, null)
 
     const app = this._getApp()
@@ -140,11 +136,7 @@ export default class GnomeAiChatExtension extends Extension {
   }
 
   private _quitApp(): void {
-    const actionGroup = Gio.DBusActionGroup.get(
-      Gio.DBus.session,
-      DBUS_BUS_NAME,
-      DBUS_OBJECT_PATH
-    )
+    const actionGroup = Gio.DBusActionGroup.get(Gio.DBus.session, DBUS_BUS_NAME, DBUS_OBJECT_PATH)
     actionGroup.activate_action(ACTION_QUIT, null)
   }
 
@@ -153,15 +145,9 @@ export default class GnomeAiChatExtension extends Extension {
       return
     }
 
-    Main.wm.addKeybinding(
-      'toggle-shortcut',
-      this._settings,
-      Meta.KeyBindingFlags.NONE,
-      Shell.ActionMode.ALL,
-      () => {
-        this._toggleAppWindow()
-      }
-    )
+    Main.wm.addKeybinding('toggle-shortcut', this._settings, Meta.KeyBindingFlags.NONE, Shell.ActionMode.ALL, () => {
+      this._toggleAppWindow()
+    })
   }
 
   private _unbindShortcut(): void {

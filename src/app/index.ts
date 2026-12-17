@@ -339,11 +339,14 @@ export class App extends Adw.Application implements AppInterface {
     if (!this.isLoaded) {
       return
     }
-    void conversationsStore.saveConversations(this.conversations).then(() => {
-      this._indexConversationsLater()
-    }).catch((err) => {
-      this.reportError('Could not save conversations', err)
-    })
+    void conversationsStore
+      .saveConversations(this.conversations)
+      .then(() => {
+        this._indexConversationsLater()
+      })
+      .catch((err) => {
+        this.reportError('Could not save conversations', err)
+      })
   }
 
   public async persistConversation(conversation: ChatConversation): Promise<boolean> {
@@ -687,26 +690,29 @@ export class App extends Adw.Application implements AppInterface {
   }
 }
 
-GObject.registerClass({
-  GTypeName: 'GnomeAIChat',
-  Signals: {
-    'busy-changed': {
-      param_types: [GObject.TYPE_BOOLEAN]
-    },
-    'files-indexing-changed': {
-      param_types: [GObject.TYPE_BOOLEAN, GObject.TYPE_DOUBLE]
-    },
-    'capabilities-changed': {
-      param_types: []
-    },
-    'mcp-changed': {
-      param_types: []
-    },
-    'skills-changed': {
-      param_types: []
-    },
-    'syntax-changed': {
-      param_types: [GObject.TYPE_STRING]
+GObject.registerClass(
+  {
+    GTypeName: 'GnomeAIChat',
+    Signals: {
+      'busy-changed': {
+        param_types: [GObject.TYPE_BOOLEAN]
+      },
+      'files-indexing-changed': {
+        param_types: [GObject.TYPE_BOOLEAN, GObject.TYPE_DOUBLE]
+      },
+      'capabilities-changed': {
+        param_types: []
+      },
+      'mcp-changed': {
+        param_types: []
+      },
+      'skills-changed': {
+        param_types: []
+      },
+      'syntax-changed': {
+        param_types: [GObject.TYPE_STRING]
+      }
     }
-  }
-}, App)
+  },
+  App
+)

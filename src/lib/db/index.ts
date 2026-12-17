@@ -101,14 +101,7 @@ export class Database {
   }
 
   private async _cleanupOldFiles(): Promise<void> {
-    const filesToDelete = [
-      'settings.json',
-      'conversations.json',
-      'skills.json',
-      'stats.json',
-      'memory_graph.json',
-      'vector.sqlite'
-    ]
+    const filesToDelete = ['settings.json', 'conversations.json', 'skills.json', 'stats.json', 'memory_graph.json', 'vector.sqlite']
 
     for (const filename of filesToDelete) {
       const path = GLib.build_filenamev([this._configDir, filename])
@@ -150,7 +143,7 @@ export class Database {
   }
 
   public escape(text: string): string {
-    return text.replace(/'/g, '\'\'')
+    return text.replace(/'/g, "''")
   }
 
   public async getKv<T>(key: string): Promise<T | null> {

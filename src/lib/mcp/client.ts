@@ -60,11 +60,15 @@ export class McpClient {
 
   public async connect(): Promise<void> {
     await this._transport.start(this._cancellable)
-    const result = await this._request('initialize', {
-      protocolVersion: MCP_PROTOCOL_VERSION,
-      capabilities: {},
-      clientInfo: { name: APPLICATION_NAME, version: VERSION }
-    }, MCP_INIT_TIMEOUT_MS) as McpInitializeResult
+    const result = (await this._request(
+      'initialize',
+      {
+        protocolVersion: MCP_PROTOCOL_VERSION,
+        capabilities: {},
+        clientInfo: { name: APPLICATION_NAME, version: VERSION }
+      },
+      MCP_INIT_TIMEOUT_MS
+    )) as McpInitializeResult
     if (!MCP_SUPPORTED_PROTOCOL_VERSIONS.includes(result.protocolVersion)) {
       throw new Error(`Unsupported MCP protocol version "${result.protocolVersion}"`)
     }
@@ -83,7 +87,7 @@ export class McpClient {
     const seen = new Set<string>()
     let cursor: string | undefined
     do {
-      const result = await this._request('tools/list', cursor ? { cursor } : undefined, MCP_INIT_TIMEOUT_MS) as McpToolsListResult
+      const result = (await this._request('tools/list', cursor ? { cursor } : undefined, MCP_INIT_TIMEOUT_MS)) as McpToolsListResult
       tools.push(...(result.tools ?? []))
       cursor = result.nextCursor
       if (cursor && seen.has(cursor)) {
@@ -112,7 +116,13 @@ export class McpClient {
     await this._transport.close()
   }
 
-  private _request(method: string, params: Record<string, unknown> | undefined, timeoutMs: number, external?: Gio.Cancellable, withProgress = false): Promise<unknown> {
+  private _request(
+    method: string,
+    params: Record<string, unknown> | undefined,
+    timeoutMs: number,
+    external?: Gio.Cancellable,
+    withProgress = false
+  ): Promise<unknown> {
     const id = this._nextId++
     const requestParams = withProgress ? { ...params, _meta: { progressToken: id } } : params
     return new Promise<unknown>((resolve, reject) => {
@@ -218,9 +228,8 @@ export class McpClient {
       return
     }
     if (isRequest(message)) {
-      const reply = message.method === 'ping'
-        ? createResultResponse(message.id, {})
-        : createErrorResponse(message.id, -32601, 'Method not found')
+      const reply =
+        message.method === 'ping' ? createResultResponse(message.id, {}) : createErrorResponse(message.id, -32601, 'Method not found')
       this._transport.send(reply).catch((err: unknown) => {
         this._log(`reply failed: ${errorMessage(err)}`)
       })
@@ -232,11 +241,13 @@ export class McpClient {
     if (message.method === 'notifications/progress') {
       this._handleProgress(message.params)
     } else if (message.method === 'notifications/tools/list_changed') {
-      this.listTools().then(() => {
-        this.onToolsChanged?.()
-      }).catch((err: unknown) => {
-        this._log(`tools refresh failed: ${errorMessage(err)}`)
-      })
+      this.listTools()
+        .then(() => {
+          this.onToolsChanged?.()
+        })
+        .catch((err: unknown) => {
+          this._log(`tools refresh failed: ${errorMessage(err)}`)
+        })
     }
   }
 

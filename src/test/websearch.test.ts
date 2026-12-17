@@ -1,4 +1,12 @@
-import { buildDuckDuckGoUrl, buildWikipediaUrl, mergeResults, parseDuckDuckGoResults, parseWikipediaResults, stripHtml, wikipediaLanguage } from '@/lib/tools/websearch.js'
+import {
+  buildDuckDuckGoUrl,
+  buildWikipediaUrl,
+  mergeResults,
+  parseDuckDuckGoResults,
+  parseWikipediaResults,
+  stripHtml,
+  wikipediaLanguage
+} from '@/lib/tools/websearch.js'
 
 describe('stripHtml', () => {
   it('removes tags and decodes entities', () => {
@@ -19,20 +27,35 @@ describe('wikipediaLanguage', () => {
 
 describe('Wikipedia results', () => {
   it('builds the API URL', () => {
-    expect(buildWikipediaUrl('fr', 'gnome shell', 3)).toBe('https://fr.wikipedia.org/w/api.php?action=query&list=search&format=json&utf8=1&srlimit=3&srsearch=gnome%20shell')
+    expect(buildWikipediaUrl('fr', 'gnome shell', 3)).toBe(
+      'https://fr.wikipedia.org/w/api.php?action=query&list=search&format=json&utf8=1&srlimit=3&srsearch=gnome%20shell'
+    )
   })
 
   it('maps search hits to article URLs', () => {
-    const json = JSON.stringify({ query: { search: [{ title: 'Adwaita (design language)', snippet: 'migrated to <span class="searchmatch">libadwaita</span>' }, { snippet: 'no title' }] } })
+    const json = JSON.stringify({
+      query: {
+        search: [
+          { title: 'Adwaita (design language)', snippet: 'migrated to <span class="searchmatch">libadwaita</span>' },
+          { snippet: 'no title' }
+        ]
+      }
+    })
     expect(parseWikipediaResults(json, 'en')).toEqual([
-      { title: 'Adwaita (design language)', url: 'https://en.wikipedia.org/wiki/Adwaita_(design_language)', snippet: 'migrated to libadwaita' }
+      {
+        title: 'Adwaita (design language)',
+        url: 'https://en.wikipedia.org/wiki/Adwaita_(design_language)',
+        snippet: 'migrated to libadwaita'
+      }
     ])
   })
 })
 
 describe('DuckDuckGo instant answers', () => {
   it('builds the API URL', () => {
-    expect(buildDuckDuckGoUrl('gnome desktop')).toBe('https://api.duckduckgo.com/?q=gnome%20desktop&format=json&no_html=1&skip_disambig=1&no_redirect=1')
+    expect(buildDuckDuckGoUrl('gnome desktop')).toBe(
+      'https://api.duckduckgo.com/?q=gnome%20desktop&format=json&no_html=1&skip_disambig=1&no_redirect=1'
+    )
   })
 
   it('keeps the abstract, official results and external topics', () => {
@@ -61,7 +84,10 @@ describe('DuckDuckGo instant answers', () => {
 describe('mergeResults', () => {
   it('drops duplicates across lists and limits the total', () => {
     const a = [{ title: 'A', url: 'https://x.org/a', snippet: '' }]
-    const b = [{ title: 'A again', url: 'http://x.org/a/', snippet: '' }, { title: 'B', url: 'https://x.org/b', snippet: '' }]
+    const b = [
+      { title: 'A again', url: 'http://x.org/a/', snippet: '' },
+      { title: 'B', url: 'https://x.org/b', snippet: '' }
+    ]
     expect(mergeResults([a, b])).toEqual([a[0], b[1]])
     expect(mergeResults([a, b], 1)).toEqual([a[0]])
   })

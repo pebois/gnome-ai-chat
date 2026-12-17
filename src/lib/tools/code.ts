@@ -83,7 +83,8 @@ export const run_shell_command: Tool = {
       },
       required: ['command']
     },
-    description: 'Executes a given shell command as a subprocess. WARNING: Ensure commands are non-interactive (e.g., use `-y` flags, avoid `vim` or `top`) and complete in a reasonable time.'
+    description:
+      'Executes a given shell command as a subprocess. WARNING: Ensure commands are non-interactive (e.g., use `-y` flags, avoid `vim` or `top`) and complete in a reasonable time.'
   }
 }
 
@@ -137,13 +138,7 @@ export async function handle_write_file(app: AppInterface, args: Record<string, 
     const encoder = new TextEncoder()
     const bytes = encoder.encode(content || '')
 
-    await file.replace_contents_bytes_async(
-      new GLib.Bytes(bytes),
-      null,
-      false,
-      Gio.FileCreateFlags.NONE,
-      null
-    )
+    await file.replace_contents_bytes_async(new GLib.Bytes(bytes), null, false, Gio.FileCreateFlags.NONE, null)
     return `Successfully wrote to ${filePath}`
   } catch (err) {
     return `Error writing file: ${err instanceof Error ? err.message : String(err)}`
@@ -168,12 +163,12 @@ export async function handle_list_directory(app: AppInterface, args: Record<stri
 
   try {
     const dir = Gio.File.new_for_path(dirPath) as PromisifiedFile
-    const enumerator = (await dir.enumerate_children_async(
+    const enumerator = await dir.enumerate_children_async(
       'standard::name,standard::type',
       Gio.FileQueryInfoFlags.NONE,
       GLib.PRIORITY_DEFAULT,
       null
-    ))
+    )
 
     const entries: string[] = []
     let files = await enumerator.next_files_async(100, GLib.PRIORITY_DEFAULT, null)

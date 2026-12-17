@@ -1,17 +1,17 @@
 export const think_types = ['none', 'low', 'medium', 'high'] as const
-export type Think = typeof think_types[number]
+export type Think = (typeof think_types)[number]
 
 export const permission_tiers = ['ask', 'auto-accept', 'deny'] as const
-export type PermissionTier = typeof permission_tiers[number]
+export type PermissionTier = (typeof permission_tiers)[number]
 
 export const permission_categories = ['terminal', 'files', 'reads', 'apps', 'mcp'] as const
-export type PermissionCategory = typeof permission_categories[number]
+export type PermissionCategory = (typeof permission_categories)[number]
 
 export const mcp_transports = ['stdio', 'http'] as const
-export type McpTransportKind = typeof mcp_transports[number]
+export type McpTransportKind = (typeof mcp_transports)[number]
 
 export const mcp_permissions = ['inherit', ...permission_tiers] as const
-export type McpPermission = typeof mcp_permissions[number]
+export type McpPermission = (typeof mcp_permissions)[number]
 
 export interface McpServer {
   id: string
