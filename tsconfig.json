@@ -2,8 +2,6 @@
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
     "rootDir": ".",
     "paths": {
       "@/*": [
@@ -14,6 +12,7 @@
     "sourceMap": false,
     "strict": true,
     "skipLibCheck": true,
+    "types": ["jest"],
     "isolatedModules": true,
     "target": "ES2023",
     "lib": [

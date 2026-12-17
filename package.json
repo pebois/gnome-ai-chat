@@ -18,11 +18,13 @@
     "extension-build": "tsdown --config tsdown.extension.config.js && mv extension/extension.mjs extension/extension.js",
     "extension-install": "npm run extension-build && mkdir -p ~/.local/share/gnome-shell/extensions/gnome-ai-chat@pebois.github.io/schemas && cp extension/metadata.json extension/extension.js ~/.local/share/gnome-shell/extensions/gnome-ai-chat@pebois.github.io/ && cp extension/schemas/*.xml ~/.local/share/gnome-shell/extensions/gnome-ai-chat@pebois.github.io/schemas/ && glib-compile-schemas ~/.local/share/gnome-shell/extensions/gnome-ai-chat@pebois.github.io/schemas/",
     "extension-enable": "gnome-extensions enable gnome-ai-chat@pebois.github.io",
-    "lint": "eslint . --cache",
-    "lint-fix": "eslint . --cache --fix"
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint-fix": "oxlint --type-aware --fix",
+    "format": "oxfmt",
+    "format-check": "oxfmt --check",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@girs/adw-1": "^1.10.0-4.0.4",
     "@girs/gdk-4.0": "^4.0.0-4.0.4",
     "@girs/gdkpixbuf-2.0": "^2.0.0-4.0.4",
@@ -37,16 +39,14 @@
     "@girs/pango-1.0": "^1.57.1-4.0.4",
     "@girs/soup-3.0": "^3.6.6-4.0.4",
     "@girs/webkit-6.0": "^2.52.1-4.0.4",
-    "@stylistic/eslint-plugin": "^5.10.0",
     "@types/jest": "^30.0.0",
-    "eslint": "^10.5.0",
-    "eslint-plugin-simple-import-sort": "^13.0.0",
-    "eslint-plugin-sort-destructure-keys": "^3.0.0",
     "jest": "^30.4.2",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
     "ts-jest": "^29.4.11",
     "tsdown": "^0.22.3",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.61.1"
+    "typescript": "^6.0.3"
   },
   "author": "Pierre-Emmanuel Bois",
   "license": "MIT"

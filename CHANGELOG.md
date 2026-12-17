@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- **Linting and formatting tools**: Linting now uses oxlint with type-aware rules, and formatting uses oxfmt, replacing ESLint.
+- **Continuous integration**: The workflow now uses pinned GitHub Actions, Node.js 26, and also runs the type check and the extension build.
+
+### Added
+- **Type check script**: `npm run typecheck` checks the types of the application, the extension and the tests.
+
+### Fixed
+- **Type errors**: Fixed the few remaining type errors so the type check passes.
+
 ## [1.17.2] - 2026-12-11
 
 ### Changed

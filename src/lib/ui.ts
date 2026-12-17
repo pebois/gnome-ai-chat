@@ -24,7 +24,7 @@ export function downloadImage(parent: Gtk.Window, base64: string): void {
       if (file) {
         const bytes = GLib.base64_decode(base64)
         void file.replace_contents_async(
-          new GLib.Bytes(bytes),
+          bytes,
           null,
           false,
           Gio.FileCreateFlags.NONE,

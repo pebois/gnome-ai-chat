@@ -56,7 +56,6 @@ describe('planTurn', () => {
     expect(result.skill).toBeUndefined()
     expect(result.system).toBe('base')
     expect(result.messages).toBe(messages)
-    expect(result.allow).toBeUndefined()
   })
 
   it('appends the skill prompt and strips the mention from the last user message', () => {
