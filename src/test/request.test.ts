@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { planTurn } from '@/lib/agent/request.js'
 import type { AgentProfile, PermissionCategory, PermissionTier, SkillTools } from '@/lib/db/types.js'
 import type { ChatMessage } from '@/lib/providers/index.js'
@@ -60,22 +62,22 @@ describe('planTurn', () => {
   it('returns the system prompt and messages untouched without a mention', () => {
     const messages: ChatMessage[] = [{ role: 'user', content: 'hello' }]
     const result = plan(messages)
-    expect(result.skill).toBeUndefined()
-    expect(result.system).toBe('base')
-    expect(result.messages).toBe(messages)
+    assert.equal(result.skill, undefined)
+    assert.equal(result.system, 'base')
+    assert.equal(result.messages, messages)
   })
 
   it('appends the skill prompt and strips the mention from the last user message', () => {
     const messages: ChatMessage[] = [{ role: 'user', content: '@Coder fix this' }]
     const result = plan(messages)
-    expect(result.skill?.name).toBe('coder')
-    expect(result.system).toBe('base\n\n## Active Skill: coder\n\n*Writes code*\n\nYou write code.')
-    expect(result.messages[0].content).toBe('fix this')
-    expect(messages[0].content).toBe('@Coder fix this')
+    assert.equal(result.skill?.name, 'coder')
+    assert.equal(result.system, 'base\n\n## Active Skill: coder\n\n*Writes code*\n\nYou write code.')
+    assert.equal(result.messages[0].content, 'fix this')
+    assert.equal(messages[0].content, '@Coder fix this')
   })
 
   it('uses only the skill prompt when the base system prompt is empty', () => {
-    expect(plan([{ role: 'user', content: '@writer hi' }], '').system).toBe('## Active Skill: writer\n\nYou write prose.')
+    assert.equal(plan([{ role: 'user', content: '@writer hi' }], '').system, '## Active Skill: writer\n\nYou write prose.')
   })
 
   it('only considers the last user message', () => {
@@ -85,8 +87,8 @@ describe('planTurn', () => {
       { role: 'user', content: 'second' }
     ]
     const result = plan(messages)
-    expect(result.skill).toBeUndefined()
-    expect(result.messages[0].content).toBe('@coder first')
+    assert.equal(result.skill, undefined)
+    assert.equal(result.messages[0].content, '@coder first')
   })
 
   it('keeps the skill across tool rounds appended after the user message', () => {
@@ -96,32 +98,32 @@ describe('planTurn', () => {
       { role: 'tool', tool_name: 'calculate', content: '4' }
     ]
     const result = plan(messages)
-    expect(result.skill?.name).toBe('coder')
-    expect(result.messages[0].content).toBe('run it')
-    expect(result.messages[2]).toBe(messages[2])
+    assert.equal(result.skill?.name, 'coder')
+    assert.equal(result.messages[0].content, 'run it')
+    assert.equal(result.messages[2], messages[2])
   })
 
   it('ignores a mention of an unknown skill', () => {
     const messages: ChatMessage[] = [{ role: 'user', content: '@memory recall' }]
     const result = plan(messages)
-    expect(result.skill).toBeUndefined()
-    expect(result.messages).toBe(messages)
+    assert.equal(result.skill, undefined)
+    assert.equal(result.messages, messages)
   })
 
   it('advertises every tool without a skill or with an unrestricted skill', () => {
     const all = ['render_html', 'read_file', 'mcp__s1__list', 'mcp__s2__list']
-    expect(toolNames([{ role: 'user', content: 'hello' }])).toEqual([...all, 'run_skill'])
-    expect(toolNames([{ role: 'user', content: '@coder hello' }])).toEqual(all)
+    assert.deepEqual(toolNames([{ role: 'user', content: 'hello' }]), [...all, 'run_skill'])
+    assert.deepEqual(toolNames([{ role: 'user', content: '@coder hello' }]), all)
   })
 
   it('restricts tools to the built-in names and MCP servers the skill declares', () => {
     const messages: ChatMessage[] = [{ role: 'user', content: '@canvas draw' }]
-    expect(toolNames(messages)).toEqual(['render_html', 'mcp__s1__list'])
-    expect(plan(messages).access.custom).toEqual({ builtin: ['render_html'], mcp: ['s1'] })
+    assert.deepEqual(toolNames(messages), ['render_html', 'mcp__s1__list'])
+    assert.deepEqual(plan(messages).access.custom, { builtin: ['render_html'], mcp: ['s1'] })
   })
 
   it('advertises no tool for a skill with an empty allowlist', () => {
-    expect(toolNames([{ role: 'user', content: '@mute hi' }])).toEqual([])
+    assert.deepEqual(toolNames([{ role: 'user', content: '@mute hi' }]), [])
   })
 
   it('lets the custom list of a skill replace the main profile', () => {
@@ -134,11 +136,12 @@ describe('planTurn', () => {
       profile: profile({ disabledTools: ['render_html'], disabledServers: ['s1'] }),
       settings
     })
-    expect(
+    assert.deepEqual(
       result.tools.map((tool) => {
         return tool.function.name
-      })
-    ).toEqual(['render_html', 'mcp__s1__list'])
+      }),
+      ['render_html', 'mcp__s1__list']
+    )
   })
 
   it('offers a server detached from the main agent only to a skill that selects it', () => {
@@ -152,11 +155,12 @@ describe('planTurn', () => {
       profile: profile(),
       settings
     })
-    expect(
+    assert.deepEqual(
       result.tools.map((tool) => {
         return tool.function.name
-      })
-    ).toEqual(['render_html', 'read_file', 'mcp__s3__list'])
+      }),
+      ['render_html', 'read_file', 'mcp__s3__list']
+    )
   })
 
   it('lists the delegable skills in the run_skill tool when no skill is active', () => {
@@ -172,8 +176,8 @@ describe('planTurn', () => {
     const tool = result.tools.find((t) => {
       return t.function.name === 'run_skill'
     })
-    expect(tool?.function.description).toContain('- coder: Writes code')
-    expect(JSON.stringify(tool?.function.parameters)).toContain('"enum":["coder","writer"]')
+    assert.ok((tool?.function.description ?? '').includes('- coder: Writes code'))
+    assert.ok(JSON.stringify(tool?.function.parameters).includes('"enum":["coder","writer"]'))
   })
 
   it('does not offer delegation without a delegable skill', () => {
@@ -186,11 +190,12 @@ describe('planTurn', () => {
       profile: profile(),
       settings
     })
-    expect(
+    assert.equal(
       none.tools.some((tool) => {
         return tool.function.name === 'run_skill'
-      })
-    ).toBe(false)
+      }),
+      false
+    )
   })
 
   it('ignores a mention of a skill that is not attached to the main agent', () => {
@@ -203,7 +208,7 @@ describe('planTurn', () => {
       profile: profile(),
       settings
     })
-    expect(result.skill).toBeUndefined()
-    expect(result.messages[0].content).toBe('@coder hello')
+    assert.equal(result.skill, undefined)
+    assert.equal(result.messages[0].content, '@coder hello')
   })
 })

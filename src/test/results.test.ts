@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import type { ChatMessage, ToolCall } from '@/lib/providers/index.js'
 import { findToolResult } from '@/lib/tools/results.js'
 
@@ -19,9 +21,9 @@ describe('findToolResult', () => {
   ]
 
   it('finds each result by call identity and position', () => {
-    expect(findToolResult(messages, a)?.content).toBe('file A')
-    expect(findToolResult(messages, b)?.content).toBe('page B')
-    expect(findToolResult(messages, c)?.content).toBe('file C')
+    assert.equal(findToolResult(messages, a)?.content, 'file A')
+    assert.equal(findToolResult(messages, b)?.content, 'page B')
+    assert.equal(findToolResult(messages, c)?.content, 'file C')
   })
 
   it('ignores a result for another tool', () => {
@@ -29,11 +31,11 @@ describe('findToolResult', () => {
       { role: 'assistant', content: '', tool_calls: [a] },
       { role: 'tool', tool_name: 'other', content: 'x' }
     ]
-    expect(findToolResult(wrong, a)).toBeUndefined()
+    assert.equal(findToolResult(wrong, a), undefined)
   })
 
   it('returns nothing when the result is missing or the call is unknown', () => {
-    expect(findToolResult([{ role: 'assistant', content: '', tool_calls: [a] }], a)).toBeUndefined()
-    expect(findToolResult(messages, call('read_file'))).toBeUndefined()
+    assert.equal(findToolResult([{ role: 'assistant', content: '', tool_calls: [a] }], a), undefined)
+    assert.equal(findToolResult(messages, call('read_file')), undefined)
   })
 })

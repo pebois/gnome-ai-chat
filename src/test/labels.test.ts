@@ -1,39 +1,41 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { isToolError, toolActivityDetail, toolActivityLabel } from '@/lib/tools/labels.js'
 
 describe('tool activity labels', () => {
   it('uses a friendly label for built-in tools', () => {
-    expect(toolActivityLabel('fetch_web_page')).toBe('Reading web page')
+    assert.equal(toolActivityLabel('fetch_web_page'), 'Reading web page')
   })
 
   it('labels a delegation with its task', () => {
-    expect(toolActivityLabel('run_skill')).toBe('Delegating to a skill')
-    expect(toolActivityDetail({ skill: 'Files', task: 'Find the config file' })).toBe('Find the config file')
+    assert.equal(toolActivityLabel('run_skill'), 'Delegating to a skill')
+    assert.equal(toolActivityDetail({ skill: 'Files', task: 'Find the config file' }), 'Find the config file')
   })
 
   it('uses the MCP label for MCP tools', () => {
-    expect(toolActivityLabel('mcp__github__search', 'GitHub: search')).toBe('Calling GitHub: search')
+    assert.equal(toolActivityLabel('mcp__github__search', 'GitHub: search'), 'Calling GitHub: search')
   })
 
   it('falls back to the tool name', () => {
-    expect(toolActivityLabel('unknown_tool')).toBe('Running unknown_tool')
+    assert.equal(toolActivityLabel('unknown_tool'), 'Running unknown_tool')
   })
 
   it('picks the most useful argument as detail', () => {
-    expect(toolActivityDetail({ limit: 3, query: '  gnome   apps ' })).toBe('gnome apps')
-    expect(toolActivityDetail({ url: 'https://example.com' })).toBe('https://example.com')
-    expect(toolActivityDetail({ count: 2 })).toBe('')
-    expect(toolActivityDetail(undefined)).toBe('')
+    assert.equal(toolActivityDetail({ limit: 3, query: '  gnome   apps ' }), 'gnome apps')
+    assert.equal(toolActivityDetail({ url: 'https://example.com' }), 'https://example.com')
+    assert.equal(toolActivityDetail({ count: 2 }), '')
+    assert.equal(toolActivityDetail(undefined), '')
   })
 
   it('truncates long details', () => {
     const detail = toolActivityDetail({ command: 'x'.repeat(100) })
-    expect(detail.length).toBe(60)
-    expect(detail.endsWith('…')).toBe(true)
+    assert.equal(detail.length, 60)
+    assert.equal(detail.endsWith('…'), true)
   })
 
   it('detects tool errors', () => {
-    expect(isToolError('Error: nope')).toBe(true)
-    expect(isToolError('Request failed: 404')).toBe(true)
-    expect(isToolError('All good')).toBe(false)
+    assert.equal(isToolError('Error: nope'), true)
+    assert.equal(isToolError('Request failed: 404'), true)
+    assert.equal(isToolError('All good'), false)
   })
 })

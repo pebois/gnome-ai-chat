@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { findMessageMatches, findRanges, stepMatch, toByteRanges } from '@/lib/find.js'
 import type { ChatMessage } from '@/lib/providers/index.js'
 
@@ -10,33 +12,33 @@ describe('findMessageMatches', () => {
   ]
 
   it('matches user and assistant messages case-insensitively', () => {
-    expect(findMessageMatches(messages, 'Gnome')).toEqual([0, 1])
+    assert.deepEqual(findMessageMatches(messages, 'Gnome'), [0, 1])
   })
 
   it('returns nothing for an empty query', () => {
-    expect(findMessageMatches(messages, '  ')).toEqual([])
+    assert.deepEqual(findMessageMatches(messages, '  '), [])
   })
 })
 
 describe('stepMatch', () => {
   it('starts at the first or last match', () => {
-    expect(stepMatch(-1, 3, 1)).toBe(0)
-    expect(stepMatch(-1, 3, -1)).toBe(2)
+    assert.equal(stepMatch(-1, 3, 1), 0)
+    assert.equal(stepMatch(-1, 3, -1), 2)
   })
 
   it('wraps around', () => {
-    expect(stepMatch(2, 3, 1)).toBe(0)
-    expect(stepMatch(0, 3, -1)).toBe(2)
+    assert.equal(stepMatch(2, 3, 1), 0)
+    assert.equal(stepMatch(0, 3, -1), 2)
   })
 
   it('returns -1 without matches', () => {
-    expect(stepMatch(0, 0, 1)).toBe(-1)
+    assert.equal(stepMatch(0, 0, 1), -1)
   })
 })
 
 describe('findRanges', () => {
   it('finds every occurrence case-insensitively', () => {
-    expect(findRanges('Gnome and GNOME and gnome', 'gnome')).toEqual([
+    assert.deepEqual(findRanges('Gnome and GNOME and gnome', 'gnome'), [
       { start: 0, end: 5 },
       { start: 10, end: 15 },
       { start: 20, end: 25 }
@@ -44,15 +46,15 @@ describe('findRanges', () => {
   })
 
   it('does not overlap occurrences', () => {
-    expect(findRanges('aaa', 'aa')).toEqual([{ start: 0, end: 2 }])
+    assert.deepEqual(findRanges('aaa', 'aa'), [{ start: 0, end: 2 }])
   })
 
   it('returns nothing for an empty query', () => {
-    expect(findRanges('text', '  ')).toEqual([])
+    assert.deepEqual(findRanges('text', '  '), [])
   })
 
   it('counts characters, not code units', () => {
-    expect(findRanges('😀 Été été', 'été')).toEqual([
+    assert.deepEqual(findRanges('😀 Été été', 'été'), [
       { start: 2, end: 5 },
       { start: 6, end: 9 }
     ])
@@ -62,7 +64,7 @@ describe('findRanges', () => {
 describe('toByteRanges', () => {
   it('converts character offsets to UTF-8 byte offsets', () => {
     const text = '😀 Été été'
-    expect(toByteRanges(text, findRanges(text, 'été'))).toEqual([
+    assert.deepEqual(toByteRanges(text, findRanges(text, 'été')), [
       { start: 5, end: 10 },
       { start: 11, end: 16 }
     ])

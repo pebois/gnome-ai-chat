@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { buildContext, estimateMessageTokens, estimateTokens, slimTurn, truncateMiddle } from '@/lib/agent/context.js'
 import { OLD_TOOL_RESULT_MAX_CHARS, TOOL_RESULT_MAX_CHARS } from '@/lib/constants.js'
 import type { ChatMessage, Tool } from '@/lib/providers/index.js'
@@ -20,8 +22,8 @@ const tool = (content: string): ChatMessage => {
 
 describe('estimateTokens', () => {
   it('uses four characters per token', () => {
-    expect(estimateTokens('abcdefgh')).toBe(2)
-    expect(estimateTokens('abc')).toBe(1)
+    assert.equal(estimateTokens('abcdefgh'), 2)
+    assert.equal(estimateTokens('abc'), 1)
   })
 
   it('counts thinking, files and images', () => {
@@ -32,20 +34,20 @@ describe('estimateTokens', () => {
       files: [{ name: '', content: text(20) }],
       images: ['a']
     }
-    expect(estimateMessageTokens(message)).toBe(35 + 768)
+    assert.equal(estimateMessageTokens(message), 35 + 768)
   })
 })
 
 describe('truncateMiddle', () => {
   it('leaves short text untouched', () => {
-    expect(truncateMiddle('hello', 10)).toBe('hello')
+    assert.equal(truncateMiddle('hello', 10), 'hello')
   })
 
   it('keeps head and tail with a marker', () => {
     const result = truncateMiddle('a'.repeat(70) + 'b'.repeat(30) + 'c'.repeat(100), 100)
-    expect(result.startsWith('a'.repeat(70))).toBe(true)
-    expect(result.endsWith('c'.repeat(30))).toBe(true)
-    expect(result).toContain('[...truncated 100 chars...]')
+    assert.equal(result.startsWith('a'.repeat(70)), true)
+    assert.equal(result.endsWith('c'.repeat(30)), true)
+    assert.ok(result.includes('[...truncated 100 chars...]'))
   })
 })
 
@@ -53,24 +55,24 @@ describe('buildContext', () => {
   it('returns everything when it fits', () => {
     const messages = [user('hi'), assistant('hello'), user('how are you')]
     const result = buildContext({ system: 'sys', messages, tools: [], numCtx: 4096 })
-    expect(result.messages).toEqual(messages)
-    expect(result.droppedMessages).toBe(0)
-    expect(result.truncatedResults).toBe(0)
+    assert.deepEqual(result.messages, messages)
+    assert.equal(result.droppedMessages, 0)
+    assert.equal(result.truncatedResults, 0)
   })
 
   it('drops the oldest whole turns first', () => {
     const messages = [user(text(400)), assistant(text(400)), user(text(400)), assistant(text(400)), user('latest')]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 2000 })
-    expect(result.droppedMessages).toBe(2)
-    expect(result.messages[0]).toBe(messages[2])
-    expect(result.messages.at(-1)).toBe(messages[4])
+    assert.equal(result.droppedMessages, 2)
+    assert.equal(result.messages[0], messages[2])
+    assert.equal(result.messages.at(-1), messages[4])
   })
 
   it('always keeps the current turn even when over budget', () => {
     const messages = [user(text(100)), assistant(text(100)), user(text(5000))]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 1000 })
-    expect(result.messages).toEqual([messages[2]])
-    expect(result.droppedMessages).toBe(2)
+    assert.deepEqual(result.messages, [messages[2]])
+    assert.equal(result.droppedMessages, 2)
   })
 
   it('counts system prompt and tool schemas against the budget', () => {
@@ -78,25 +80,25 @@ describe('buildContext', () => {
     const tools: Tool[] = [{ type: 'function', function: { name: 'big', description: text(1500), parameters: {} } }]
     const withoutTools = buildContext({ system: '', messages, tools: [], numCtx: 2048 })
     const withTools = buildContext({ system: '', messages, tools, numCtx: 2048 })
-    expect(withoutTools.droppedMessages).toBe(0)
-    expect(withTools.droppedMessages).toBe(2)
+    assert.equal(withoutTools.droppedMessages, 0)
+    assert.equal(withTools.droppedMessages, 2)
   })
 
   it('truncates old tool results harder than current ones', () => {
     const big = 'y'.repeat(TOOL_RESULT_MAX_CHARS * 2)
     const messages = [user('q1'), tool(big), assistant('a1'), user('q2'), tool(big)]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 100000 })
-    expect(result.truncatedResults).toBe(2)
-    expect(result.messages[1].content.length).toBeLessThan(OLD_TOOL_RESULT_MAX_CHARS + 100)
-    expect(result.messages[4].content.length).toBeLessThan(TOOL_RESULT_MAX_CHARS + 100)
-    expect(result.messages[4].content.length).toBeGreaterThan(OLD_TOOL_RESULT_MAX_CHARS + 100)
-    expect(messages[1].content).toBe(big)
+    assert.equal(result.truncatedResults, 2)
+    assert.ok(result.messages[1].content.length < OLD_TOOL_RESULT_MAX_CHARS + 100)
+    assert.ok(result.messages[4].content.length < TOOL_RESULT_MAX_CHARS + 100)
+    assert.ok(result.messages[4].content.length > OLD_TOOL_RESULT_MAX_CHARS + 100)
+    assert.equal(messages[1].content, big)
   })
 
   it('never starts with an orphaned tool message', () => {
     const messages = [user(text(500)), { ...assistant(''), tool_calls: [] }, tool(text(500)), assistant(text(500)), user('next')]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 1000 })
-    expect(result.messages[0].role).toBe('user')
+    assert.equal(result.messages[0].role, 'user')
   })
 })
 
@@ -119,7 +121,7 @@ describe('slimTurn', () => {
       tool(text(1000)),
       { ...assistant('Deep learning stacks layers [1].'), thinking: 'hmm' }
     ]
-    expect(slimTurn(turn)).toEqual([
+    assert.deepEqual(slimTurn(turn), [
       turn[0],
       {
         role: 'assistant',
@@ -131,7 +133,7 @@ describe('slimTurn', () => {
 
   it('keeps text messages without adding sources when no tool ran', () => {
     const turn = [user('hi'), assistant('hello')]
-    expect(slimTurn(turn)).toEqual(turn)
+    assert.deepEqual(slimTurn(turn), turn)
   })
 })
 
@@ -149,15 +151,16 @@ describe('buildContext with large earlier turns', () => {
   it('keeps a slim version of a turn that does not fit', () => {
     const messages = [...deepSearchTurn(), user('tell me more')]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 1000 })
-    expect(result.droppedMessages).toBe(0)
-    expect(result.slimmedTurns).toBe(1)
-    expect(
+    assert.equal(result.droppedMessages, 0)
+    assert.equal(result.slimmedTurns, 1)
+    assert.deepEqual(
       result.messages.map((m) => {
         return m.role
-      })
-    ).toEqual(['user', 'assistant', 'user'])
-    expect(result.messages[1].content).toContain('Sources:\n[1] Deep learning')
-    expect(result.messages[1].tool_calls).toBeUndefined()
+      }),
+      ['user', 'assistant', 'user']
+    )
+    assert.ok(result.messages[1].content.includes('Sources:\n[1] Deep learning'))
+    assert.equal(result.messages[1].tool_calls, undefined)
   })
 
   it('drops a turn whose slim version does not fit either', () => {
@@ -165,21 +168,20 @@ describe('buildContext with large earlier turns', () => {
     turn[4] = assistant(text(2000))
     const messages = [...turn, user('tell me more')]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 1000 })
-    expect(result.slimmedTurns).toBe(0)
-    expect(result.droppedMessages).toBe(5)
-    expect(result.messages).toEqual([messages[5]])
+    assert.equal(result.slimmedTurns, 0)
+    assert.equal(result.droppedMessages, 5)
+    assert.deepEqual(result.messages, [messages[5]])
   })
 
   it('keeps a turn in full when it fits', () => {
     const messages = [...deepSearchTurn(), user('tell me more')]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 100000 })
-    expect(result.slimmedTurns).toBe(0)
-    expect(result.droppedMessages).toBe(0)
-    expect(
+    assert.equal(result.slimmedTurns, 0)
+    assert.equal(result.droppedMessages, 0)
+    assert.deepEqual(
       result.messages.map((m) => {
         return m.role
-      })
-    ).toEqual(
+      }),
       messages.map((m) => {
         return m.role
       })

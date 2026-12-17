@@ -8,6 +8,7 @@ export default defineConfig({
   options: {
     typeAware: true
   },
+  overrides: [{ files: ['src/test/**/*.ts'], rules: { 'typescript/no-floating-promises': 'off' } }],
   rules: {
     curly: ['error', 'all'],
     'no-control-regex': 'off',

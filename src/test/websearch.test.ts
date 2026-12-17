@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import {
   buildDuckDuckGoUrl,
   buildWikipediaUrl,
@@ -10,24 +12,25 @@ import {
 
 describe('stripHtml', () => {
   it('removes tags and decodes entities', () => {
-    expect(stripHtml('A <span class="x">b</span> &amp; c&#039;s &#x263A; &quot;d&quot;')).toBe('A b & c\'s ☺ "d"')
+    assert.equal(stripHtml('A <span class="x">b</span> &amp; c&#039;s &#x263A; &quot;d&quot;'), 'A b & c\'s ☺ "d"')
   })
 })
 
 describe('wikipediaLanguage', () => {
   it('uses the first real locale', () => {
-    expect(wikipediaLanguage(['fr_FR.UTF-8', 'fr_FR', 'fr', 'C'])).toBe('fr')
+    assert.equal(wikipediaLanguage(['fr_FR.UTF-8', 'fr_FR', 'fr', 'C']), 'fr')
   })
 
   it('falls back to English', () => {
-    expect(wikipediaLanguage(['C', 'POSIX'])).toBe('en')
-    expect(wikipediaLanguage([])).toBe('en')
+    assert.equal(wikipediaLanguage(['C', 'POSIX']), 'en')
+    assert.equal(wikipediaLanguage([]), 'en')
   })
 })
 
 describe('Wikipedia results', () => {
   it('builds the API URL', () => {
-    expect(buildWikipediaUrl('fr', 'gnome shell', 3)).toBe(
+    assert.equal(
+      buildWikipediaUrl('fr', 'gnome shell', 3),
       'https://fr.wikipedia.org/w/api.php?action=query&list=search&format=json&utf8=1&srlimit=3&srsearch=gnome%20shell'
     )
   })
@@ -41,7 +44,7 @@ describe('Wikipedia results', () => {
         ]
       }
     })
-    expect(parseWikipediaResults(json, 'en')).toEqual([
+    assert.deepEqual(parseWikipediaResults(json, 'en'), [
       {
         title: 'Adwaita (design language)',
         url: 'https://en.wikipedia.org/wiki/Adwaita_(design_language)',
@@ -53,7 +56,8 @@ describe('Wikipedia results', () => {
 
 describe('DuckDuckGo instant answers', () => {
   it('builds the API URL', () => {
-    expect(buildDuckDuckGoUrl('gnome desktop')).toBe(
+    assert.equal(
+      buildDuckDuckGoUrl('gnome desktop'),
       'https://api.duckduckgo.com/?q=gnome%20desktop&format=json&no_html=1&skip_disambig=1&no_redirect=1'
     )
   })
@@ -69,7 +73,7 @@ describe('DuckDuckGo instant answers', () => {
         { Topics: [{ FirstURL: 'https://gtk.org/', Text: 'GTK - toolkit' }] }
       ]
     })
-    expect(parseDuckDuckGoResults(json)).toEqual([
+    assert.deepEqual(parseDuckDuckGoResults(json), [
       { title: 'GNOME', url: 'https://en.wikipedia.org/wiki/GNOME', snippet: 'GNOME is a desktop environment.' },
       { title: 'Official site', url: 'https://www.gnome.org/', snippet: 'Official site' },
       { title: 'GTK', url: 'https://gtk.org/', snippet: 'GTK - toolkit' }
@@ -77,7 +81,7 @@ describe('DuckDuckGo instant answers', () => {
   })
 
   it('returns nothing for an empty answer', () => {
-    expect(parseDuckDuckGoResults(JSON.stringify({ Heading: '', RelatedTopics: [] }))).toEqual([])
+    assert.deepEqual(parseDuckDuckGoResults(JSON.stringify({ Heading: '', RelatedTopics: [] })), [])
   })
 })
 
@@ -88,7 +92,7 @@ describe('mergeResults', () => {
       { title: 'A again', url: 'http://x.org/a/', snippet: '' },
       { title: 'B', url: 'https://x.org/b', snippet: '' }
     ]
-    expect(mergeResults([a, b])).toEqual([a[0], b[1]])
-    expect(mergeResults([a, b], 1)).toEqual([a[0]])
+    assert.deepEqual(mergeResults([a, b]), [a[0], b[1]])
+    assert.deepEqual(mergeResults([a, b], 1), [a[0]])
   })
 })

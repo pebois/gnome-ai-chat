@@ -1,3 +1,6 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { assertClose } from '@/test/support/assert-close.js'
 import type { Passage } from '@/lib/agent/research.js'
 import {
   buildReportPrompt,
@@ -19,35 +22,35 @@ describe('htmlToText', () => {
     const html = `<html><head><title>GNOME &amp; GTK</title><style>p{}</style></head>
       <body><nav>Menu</nav><header>Top</header><h1>Hello</h1><p>First <b>para</b>.</p><script>alert(1)</script>
       <ul><li>One</li><li>Two</li></ul><footer>Bottom</footer><!-- hidden --></body></html>`
-    expect(htmlToText(html)).toEqual({ title: 'GNOME & GTK', text: 'Hello\nFirst para.\nOne\nTwo' })
+    assert.deepEqual(htmlToText(html), { title: 'GNOME & GTK', text: 'Hello\nFirst para.\nOne\nTwo' })
   })
 })
 
 describe('plan parsing', () => {
   it('keeps distinct, non-empty queries up to the limit', () => {
     const json = JSON.stringify({ queries: ['a', ' a ', '', 'b', 'c', 'd', 'e', 42] })
-    expect(parsePlan(json, 'q')).toEqual(['a', 'b', 'c', 'd'].slice(0, RESEARCH_MAX_QUERIES))
+    assert.deepEqual(parsePlan(json, 'q'), ['a', 'b', 'c', 'd'].slice(0, RESEARCH_MAX_QUERIES))
   })
 
   it('falls back to the question', () => {
-    expect(parsePlan('not json', 'my question')).toEqual(['my question'])
-    expect(parsePlan('{"queries": []}', 'my question')).toEqual(['my question'])
+    assert.deepEqual(parsePlan('not json', 'my question'), ['my question'])
+    assert.deepEqual(parsePlan('{"queries": []}', 'my question'), ['my question'])
   })
 
   it('parses follow-ups', () => {
-    expect(parseFollowUps('{"followUps": ["x", "y", "z"]}')).toEqual(['x', 'y'])
-    expect(parseFollowUps('{}')).toEqual([])
+    assert.deepEqual(parseFollowUps('{"followUps": ["x", "y", "z"]}'), ['x', 'y'])
+    assert.deepEqual(parseFollowUps('{}'), [])
   })
 })
 
 describe('passage scoring and selection', () => {
   it('drops stop words from query terms', () => {
-    expect(queryTerms('What is the GNOME release schedule?')).toEqual(['gnome', 'release', 'schedule'])
+    assert.deepEqual(queryTerms('What is the GNOME release schedule?'), ['gnome', 'release', 'schedule'])
   })
 
   it('scores by term overlap', () => {
-    expect(scorePassage('GNOME release notes', ['gnome', 'release', 'schedule'])).toBeCloseTo(2 / 3)
-    expect(scorePassage('anything', [])).toBe(0)
+    assertClose(scorePassage('GNOME release notes', ['gnome', 'release', 'schedule']), 2 / 3)
+    assert.equal(scorePassage('anything', []), 0)
   })
 
   it('takes the best passages per page within the budget, in page order', () => {
@@ -61,18 +64,19 @@ describe('passage scoring and selection', () => {
     ]
     const scores = [0.9, 0.1, 0.8, 0.7, 0.6, 0.95]
     const sources = selectPassages(passages, scores, 45)
-    expect(
+    assert.deepEqual(
       sources.map((s) => {
         return s.url
-      })
-    ).toEqual(['u1', 'u2'])
-    expect(sources[0].passages).toEqual(['a'.repeat(10), 'd'.repeat(10), 'e'.repeat(10)])
-    expect(sources[0].passages.length).toBeLessThanOrEqual(RESEARCH_PASSAGES_PER_PAGE)
+      }),
+      ['u1', 'u2']
+    )
+    assert.deepEqual(sources[0].passages, ['a'.repeat(10), 'd'.repeat(10), 'e'.repeat(10)])
+    assert.ok(sources[0].passages.length <= RESEARCH_PASSAGES_PER_PAGE)
   })
 
   it('derives the budget from the context size', () => {
-    expect(researchBudget(4096)).toBeGreaterThan(0)
-    expect(researchBudget(8192)).toBe(researchBudget(4096) * 2)
+    assert.ok(researchBudget(4096) > 0)
+    assert.equal(researchBudget(8192), researchBudget(4096) * 2)
   })
 })
 
@@ -84,20 +88,20 @@ describe('buildReportPrompt', () => {
 
   it('numbers sources and asks for no Sources section when pages were read', () => {
     const prompt = buildReportPrompt('Why?', sources)
-    expect(prompt).toContain('[1] A [draft] (https://a.org)\np1\n…\np2')
-    expect(prompt).toContain('[2] https://b.org (https://b.org)\np3')
-    expect(prompt).toContain('Do not add a sources or references list')
-    expect(prompt).not.toContain('## Sources')
+    assert.ok(prompt.includes('[1] A [draft] (https://a.org)\np1\n…\np2'))
+    assert.ok(prompt.includes('[2] https://b.org (https://b.org)\np3'))
+    assert.ok(prompt.includes('Do not add a sources or references list'))
+    assert.ok(!prompt.includes('## Sources'))
   })
 
   it('asks for a Sources section when only snippets are available', () => {
     const prompt = buildReportPrompt('Why?', sources, true)
-    expect(prompt).toContain('1. [A draft](https://a.org)\n2. [https://b.org](https://b.org)')
-    expect(prompt).toContain('## Sources')
+    assert.ok(prompt.includes('1. [A draft](https://a.org)\n2. [https://b.org](https://b.org)'))
+    assert.ok(prompt.includes('## Sources'))
   })
 
   it('mentions when only snippets are available', () => {
-    expect(buildReportPrompt('Why?', [], true)).toContain('only search result snippets')
+    assert.ok(buildReportPrompt('Why?', [], true).includes('only search result snippets'))
   })
 })
 
@@ -114,8 +118,8 @@ describe('mapWithConcurrency', () => {
       running--
       return n * 10
     })
-    expect(results).toEqual([10, 20, 30, 40, 50])
-    expect(peak).toBe(2)
+    assert.deepEqual(results, [10, 20, 30, 40, 50])
+    assert.equal(peak, 2)
   })
 })
 
@@ -127,6 +131,6 @@ describe('recentContext', () => {
       { role: 'assistant', content: 'Hello   there' },
       { role: 'user', content: 'the question' }
     ]
-    expect(recentContext(messages)).toBe('USER: Hi\nASSISTANT: Hello there')
+    assert.equal(recentContext(messages), 'USER: Hi\nASSISTANT: Hello there')
   })
 })

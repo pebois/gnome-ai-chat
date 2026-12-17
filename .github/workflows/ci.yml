@@ -30,4 +30,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run extension-build
-      - run: npm test -- --watchman=false
+      - run: npm test
