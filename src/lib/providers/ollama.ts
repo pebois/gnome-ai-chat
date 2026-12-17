@@ -436,7 +436,7 @@ export class OllamaProvider implements Provider {
         }
 
         try {
-          const progress = JSON.parse(line) as PullProgress
+          const progress = JSON.parse(line as unknown as string) as PullProgress
           if (progress.error) {
             throw new Error(progress.error)
           }
