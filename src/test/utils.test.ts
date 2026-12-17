@@ -229,11 +229,6 @@ describe('utils', () => {
     })
 
     it('calculates correct similarity for generic vectors', () => {
-      // Vector A: [1, 0, -1], Vector B: [2, 8, 1]
-      // dot product = (1*2) + (0*8) + (-1*1) = 2 - 1 = 1
-      // normA = sqrt(1^2 + 0^2 + (-1)^2) = sqrt(2)
-      // normB = sqrt(2^2 + 8^2 + 1^2) = sqrt(4 + 64 + 1) = sqrt(69)
-      // sim = 1 / sqrt(138) ≈ 0.085125...
       expect(cosineSimilarity([1, 0, -1], [2, 8, 1])).toBeCloseTo(0.085125)
     })
   })

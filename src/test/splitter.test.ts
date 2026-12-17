@@ -10,7 +10,7 @@ describe('RecursiveCharacterTextSplitter', () => {
   })
 
   it('respects the chunk overlap', () => {
-    const text = '1234567890'.repeat(100) // 1000 chars
+    const text = '1234567890'.repeat(100)
     const splitter = new RecursiveCharacterTextSplitter({ chunkSize: 600, chunkOverlap: 100 })
     const chunks = splitter.splitText(text)
 

@@ -423,9 +423,7 @@ export class OllamaProvider implements Provider {
               errorMsg = errorJson.error
             }
           }
-        } catch (_) {
-          // ignore error
-        }
+        } catch (_) {}
         throw new Error(`Ollama error: ${errorMsg}`)
       }
 

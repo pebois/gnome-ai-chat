@@ -121,9 +121,7 @@ async function recursiveSearch(dir: Gio.File, query: string, depth: number, maxR
       }
     }
     await enumerator.close_async(GLib.PRIORITY_DEFAULT, null)
-  } catch (_) {
-    // Ignore access denied or missing dir errors during recursive search
-  }
+  } catch (_) {}
 }
 
 export async function handle_search_files(app: AppInterface, args: Record<string, unknown>): Promise<string> {

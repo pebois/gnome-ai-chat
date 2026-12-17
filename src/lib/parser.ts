@@ -183,7 +183,7 @@ export function pangoEscape(text: string): string {
     return ''
   }
   return text
-    .replace(/\x00/g, '') // Strip null characters to prevent truncation in C-based Pango functions
+    .replace(/\x00/g, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
