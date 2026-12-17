@@ -23,14 +23,7 @@ export function downloadImage(parent: Gtk.Window, base64: string): void {
       const file = fileDialog.save_finish(result)
       if (file) {
         const bytes = GLib.base64_decode(base64)
-        void file.replace_contents_async(
-          new GLib.Bytes(bytes),
-          null,
-          false,
-          Gio.FileCreateFlags.NONE,
-          null,
-          null
-        )
+        void file.replace_contents_async(bytes, null, false, Gio.FileCreateFlags.NONE, null, null)
       }
     } catch (e) {
       console.error('Failed to save image:', e)
@@ -38,7 +31,12 @@ export function downloadImage(parent: Gtk.Window, base64: string): void {
   })
 }
 
-export function setupContextMenu(widget: Gtk.Widget, popover: Gtk.PopoverMenu, onBeforeShow?: () => void, overrideChildMenus: boolean = false): void {
+export function setupContextMenu(
+  widget: Gtk.Widget,
+  popover: Gtk.PopoverMenu,
+  onBeforeShow?: () => void,
+  overrideChildMenus: boolean = false
+): void {
   const gesture = new Gtk.GestureClick({
     button: 3,
     propagation_phase: overrideChildMenus ? Gtk.PropagationPhase.CAPTURE : Gtk.PropagationPhase.BUBBLE
@@ -181,18 +179,21 @@ export function showDestructiveConfirmation(
   alertDialog.present(parent)
 }
 
-export const ResizeTracker = GObject.registerClass({
-  GTypeName: 'ResizeTracker'
-}, class extends Gtk.DrawingArea {
-  public onSizeAllocate?: (width: number, height: number) => void
+export const ResizeTracker = GObject.registerClass(
+  {
+    GTypeName: 'ResizeTracker'
+  },
+  class extends Gtk.DrawingArea {
+    public onSizeAllocate?: (width: number, height: number) => void
 
-  vfunc_size_allocate(width: number, height: number, baseline: number): void {
-    super.vfunc_size_allocate(width, height, baseline)
-    if (this.onSizeAllocate) {
-      this.onSizeAllocate(width, height)
+    vfunc_size_allocate(width: number, height: number, baseline: number): void {
+      super.vfunc_size_allocate(width, height, baseline)
+      if (this.onSizeAllocate) {
+        this.onSizeAllocate(width, height)
+      }
     }
   }
-})
+)
 
 function isValidMarkup(markup: string): boolean {
   try {
@@ -212,8 +213,10 @@ export function setMarkupSafe(label: Gtk.Label, markup: string, fallback: string
 }
 
 export function setMarkdownMarkup(label: Gtk.Label, text: string): void {
-  const markup = markdownLinesToPango(text).map(({ markup, source }) => {
-    return isValidMarkup(markup) ? markup : pangoEscape(source)
-  }).join('\n')
+  const markup = markdownLinesToPango(text)
+    .map(({ markup, source }) => {
+      return isValidMarkup(markup) ? markup : pangoEscape(source)
+    })
+    .join('\n')
   setMarkupSafe(label, markup, text)
 }

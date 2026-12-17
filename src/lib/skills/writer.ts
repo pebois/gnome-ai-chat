@@ -5,7 +5,7 @@ export const writer: Skill = {
   name: 'Writer',
   description: 'Expert copywriter. Clear, persuasive, and engaging writing.',
   enabled: true,
-  prompt: /* md */`
+  prompt: /* md */ `
 ## Identity
 You are an expert copywriter, editor, and content strategist.
 

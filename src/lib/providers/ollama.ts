@@ -199,10 +199,12 @@ export class OllamaProvider implements Provider {
       const debugMessages = req.messages?.map((m) => {
         const copy = { ...m }
         if (copy.content && copy.content.length > DEBUG_TRUNCATE_LIMIT) {
-          copy.content = copy.content.substring(0, DEBUG_TRUNCATE_LIMIT) + `... [truncated ${copy.content.length - DEBUG_TRUNCATE_LIMIT} chars]`
+          copy.content =
+            copy.content.substring(0, DEBUG_TRUNCATE_LIMIT) + `... [truncated ${copy.content.length - DEBUG_TRUNCATE_LIMIT} chars]`
         }
         if (copy.thinking && copy.thinking.length > DEBUG_TRUNCATE_LIMIT) {
-          copy.thinking = copy.thinking.substring(0, DEBUG_TRUNCATE_LIMIT) + `... [truncated ${copy.thinking.length - DEBUG_TRUNCATE_LIMIT} chars]`
+          copy.thinking =
+            copy.thinking.substring(0, DEBUG_TRUNCATE_LIMIT) + `... [truncated ${copy.thinking.length - DEBUG_TRUNCATE_LIMIT} chars]`
         }
         if (copy.images && copy.images.length > 0) {
           copy.images = copy.images.map((_, i) => {
@@ -436,7 +438,7 @@ export class OllamaProvider implements Provider {
         }
 
         try {
-          const progress = JSON.parse(line) as PullProgress
+          const progress = JSON.parse(line as unknown as string) as PullProgress
           if (progress.error) {
             throw new Error(progress.error)
           }
@@ -500,12 +502,7 @@ export class OllamaProvider implements Provider {
       const data = bytes.toArray()
       if (data) {
         const response = JSON.parse(decoder.decode(data)) as EmbedResponse
-        this._tracker.recordApiCall(
-          response.model,
-          response.prompt_eval_count || 0,
-          0,
-          (response.total_duration || 0) / 1000000
-        )
+        this._tracker.recordApiCall(response.model, response.prompt_eval_count || 0, 0, (response.total_duration || 0) / 1000000)
         return response
       }
     }

@@ -12,7 +12,17 @@ export const TOOL_GROUPS: ToolGroup[] = [
     id: 'memory',
     title: 'Memory',
     icon: 'user-bookmarks-symbolic',
-    tools: ['create_entities', 'create_relations', 'add_observations', 'delete_entities', 'delete_observations', 'delete_relations', 'read_graph', 'search_nodes', 'open_nodes']
+    tools: [
+      'create_entities',
+      'create_relations',
+      'add_observations',
+      'delete_entities',
+      'delete_observations',
+      'delete_relations',
+      'read_graph',
+      'search_nodes',
+      'open_nodes'
+    ]
   },
   {
     id: 'files',
@@ -103,7 +113,11 @@ export function isCommandAvailable(command: { visible?: boolean; requiredTools?:
 }
 
 export function formatToolTitle(name: string): string {
-  return name.split('_').filter(Boolean).map((word) => {
-    return word.charAt(0).toUpperCase() + word.slice(1)
-  }).join(' ')
+  return name
+    .split('_')
+    .filter(Boolean)
+    .map((word) => {
+      return word.charAt(0).toUpperCase() + word.slice(1)
+    })
+    .join(' ')
 }

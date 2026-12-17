@@ -176,72 +176,75 @@ export function showPullDialog(app: AppInterface, defaultModel?: string): void {
     cancellable = new Gio.Cancellable()
     const knownModels = [...app.models]
 
-    app.provider.pull({
-      model: modelName,
-      stream: true,
-      onProgress: (progress) => {
+    app.provider
+      .pull({
+        model: modelName,
+        stream: true,
+        onProgress: (progress) => {
+          GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            try {
+              if (typeof progress.total === 'number' && progress.total > 0) {
+                const completed = progress.completed || 0
+                const fraction = completed / progress.total
+                progressBar.fraction = Math.max(0.0, Math.min(1.0, fraction))
+
+                statusLabel.label = progress.status ? progress.status.charAt(0).toUpperCase() + progress.status.slice(1) : 'Downloading'
+                percentageLabel.label = `${Math.round(fraction * 100)}%`
+                sizeLabel.label = `${formatSize(completed)} / ${formatSize(progress.total)}`
+
+                const elapsedSec = (GLib.get_monotonic_time() - startTime) / 1000000
+                if (elapsedSec > 1 && completed > 0) {
+                  const speed = completed / elapsedSec
+                  const remainingBytes = progress.total - completed
+                  const remainingTime = remainingBytes / speed
+                  remainingTimeLabel.label = `${formatRemainingTime(remainingTime)} remaining`
+                } else {
+                  remainingTimeLabel.label = ''
+                }
+              } else if (progress.status) {
+                statusLabel.label = progress.status.charAt(0).toUpperCase() + progress.status.slice(1)
+                sizeLabel.label = ''
+                percentageLabel.label = ''
+                remainingTimeLabel.label = ''
+                if (progress.status === 'success') {
+                  progressBar.fraction = 1.0
+                }
+              }
+            } catch (e) {
+              console.error('Error updating progress UI:', e)
+            }
+            return GLib.SOURCE_REMOVE
+          })
+        },
+        cancellable
+      })
+      .then(() => {
         GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
           try {
-            if (typeof progress.total === 'number' && progress.total > 0) {
-              const completed = progress.completed || 0
-              const fraction = completed / progress.total
-              progressBar.fraction = Math.max(0.0, Math.min(1.0, fraction))
-
-              statusLabel.label = progress.status ? (progress.status.charAt(0).toUpperCase() + progress.status.slice(1)) : 'Downloading'
-              percentageLabel.label = `${Math.round(fraction * 100)}%`
-              sizeLabel.label = `${formatSize(completed)} / ${formatSize(progress.total)}`
-
-              const elapsedSec = (GLib.get_monotonic_time() - startTime) / 1000000
-              if (elapsedSec > 1 && completed > 0) {
-                const speed = completed / elapsedSec
-                const remainingBytes = progress.total - completed
-                const remainingTime = remainingBytes / speed
-                remainingTimeLabel.label = `${formatRemainingTime(remainingTime)} remaining`
-              } else {
-                remainingTimeLabel.label = ''
-              }
-            } else if (progress.status) {
-              statusLabel.label = progress.status.charAt(0).toUpperCase() + progress.status.slice(1)
-              sizeLabel.label = ''
-              percentageLabel.label = ''
-              remainingTimeLabel.label = ''
-              if (progress.status === 'success') {
-                progressBar.fraction = 1.0
-              }
-            }
+            void refreshModels(modelName, knownModels)
+            dialog.close()
           } catch (e) {
-            console.error('Error updating progress UI:', e)
+            console.error('Error on pull success UI update:', e)
           }
           return GLib.SOURCE_REMOVE
         })
-      },
-      cancellable
-    }).then(() => {
-      GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-        try {
-          void refreshModels(modelName, knownModels)
-          dialog.close()
-        } catch (e) {
-          console.error('Error on pull success UI update:', e)
-        }
-        return GLib.SOURCE_REMOVE
       })
-    }).catch((err) => {
-      GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-        try {
-          if (err instanceof GLib.Error && err.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED)) {
-            app.showToast(`Pull cancelled for ${modelName}`, true)
-          } else {
-            app.showToast(`Failed to pull ${modelName}: ${err instanceof Error ? err.message : String(err)}`, true)
-            modelEntry.add_css_class('error')
+      .catch((err) => {
+        GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+          try {
+            if (err instanceof GLib.Error && err.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED)) {
+              app.showToast(`Pull cancelled for ${modelName}`, true)
+            } else {
+              app.showToast(`Failed to pull ${modelName}: ${err instanceof Error ? err.message : String(err)}`, true)
+              modelEntry.add_css_class('error')
+            }
+            resetState()
+          } catch (e) {
+            console.error('Error on pull catch UI update:', e)
           }
-          resetState()
-        } catch (e) {
-          console.error('Error on pull catch UI update:', e)
-        }
-        return GLib.SOURCE_REMOVE
+          return GLib.SOURCE_REMOVE
+        })
       })
-    })
   }
 
   pullButton.connect('clicked', () => {

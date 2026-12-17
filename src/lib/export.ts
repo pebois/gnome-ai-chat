@@ -11,7 +11,7 @@ import { buildExport, describeImport, parseImport, toTransferConversation, type 
 
 const activeWebViews = new Set<WebKit.WebView>()
 
-const css = /* css */`
+const css = /* css */ `
 :root {
   --bg-color: #ffffff;
   --text-color: #333333;
@@ -247,7 +247,7 @@ export function exportConversation(app: AppInterface, conversation: Conversation
         ]
 
         for (const msg of messages) {
-          const roleName = msg.role === 'user' ? 'User' : (msg.role === 'assistant' ? 'Assistant' : 'System')
+          const roleName = msg.role === 'user' ? 'User' : msg.role === 'assistant' ? 'Assistant' : 'System'
           const contentHtml = markdownToHtml(msg.content)
 
           htmlParts.push(`<div class="message ${msg.role}">`)

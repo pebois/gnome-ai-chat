@@ -151,9 +151,13 @@ export class McpServerOverview {
     const tools = live.length > 0 || status?.state === 'connected' ? live : test && !test.running ? test.tools : []
     const source = status?.state === 'connected' ? 'Live' : test && !test.running && !test.error ? 'From last test' : ''
 
-    const key = JSON.stringify([server.id, source, tools.map((tool) => {
-      return [tool.name, tool.description ?? '']
-    })])
+    const key = JSON.stringify([
+      server.id,
+      source,
+      tools.map((tool) => {
+        return [tool.name, tool.description ?? '']
+      })
+    ])
     if (key === this._toolsKey) {
       this._syncToolSwitches(server)
       return

@@ -59,11 +59,7 @@ describe('buildContext', () => {
   })
 
   it('drops the oldest whole turns first', () => {
-    const messages = [
-      user(text(400)), assistant(text(400)),
-      user(text(400)), assistant(text(400)),
-      user('latest')
-    ]
+    const messages = [user(text(400)), assistant(text(400)), user(text(400)), assistant(text(400)), user('latest')]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 2000 })
     expect(result.droppedMessages).toBe(2)
     expect(result.messages[0]).toBe(messages[2])
@@ -88,10 +84,7 @@ describe('buildContext', () => {
 
   it('truncates old tool results harder than current ones', () => {
     const big = 'y'.repeat(TOOL_RESULT_MAX_CHARS * 2)
-    const messages = [
-      user('q1'), tool(big), assistant('a1'),
-      user('q2'), tool(big)
-    ]
+    const messages = [user('q1'), tool(big), assistant('a1'), user('q2'), tool(big)]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 100000 })
     expect(result.truncatedResults).toBe(2)
     expect(result.messages[1].content.length).toBeLessThan(OLD_TOOL_RESULT_MAX_CHARS + 100)
@@ -101,10 +94,7 @@ describe('buildContext', () => {
   })
 
   it('never starts with an orphaned tool message', () => {
-    const messages = [
-      user(text(500)), { ...assistant(''), tool_calls: [] }, tool(text(500)), assistant(text(500)),
-      user('next')
-    ]
+    const messages = [user(text(500)), { ...assistant(''), tool_calls: [] }, tool(text(500)), assistant(text(500)), user('next')]
     const result = buildContext({ system: '', messages, tools: [], numCtx: 1000 })
     expect(result.messages[0].role).toBe('user')
   })
@@ -133,7 +123,8 @@ describe('slimTurn', () => {
       turn[0],
       {
         role: 'assistant',
-        content: 'Deep learning stacks layers [1].\n\nSources:\n[1] Deep learning · en.wikipedia.org — https://en.wikipedia.org/wiki/Deep_learning\n[2] example.org — https://example.org/'
+        content:
+          'Deep learning stacks layers [1].\n\nSources:\n[1] Deep learning · en.wikipedia.org — https://en.wikipedia.org/wiki/Deep_learning\n[2] example.org — https://example.org/'
       }
     ])
   })
@@ -160,9 +151,11 @@ describe('buildContext with large earlier turns', () => {
     const result = buildContext({ system: '', messages, tools: [], numCtx: 1000 })
     expect(result.droppedMessages).toBe(0)
     expect(result.slimmedTurns).toBe(1)
-    expect(result.messages.map((m) => {
-      return m.role
-    })).toEqual(['user', 'assistant', 'user'])
+    expect(
+      result.messages.map((m) => {
+        return m.role
+      })
+    ).toEqual(['user', 'assistant', 'user'])
     expect(result.messages[1].content).toContain('Sources:\n[1] Deep learning')
     expect(result.messages[1].tool_calls).toBeUndefined()
   })
@@ -182,10 +175,14 @@ describe('buildContext with large earlier turns', () => {
     const result = buildContext({ system: '', messages, tools: [], numCtx: 100000 })
     expect(result.slimmedTurns).toBe(0)
     expect(result.droppedMessages).toBe(0)
-    expect(result.messages.map((m) => {
-      return m.role
-    })).toEqual(messages.map((m) => {
-      return m.role
-    }))
+    expect(
+      result.messages.map((m) => {
+        return m.role
+      })
+    ).toEqual(
+      messages.map((m) => {
+        return m.role
+      })
+    )
   })
 })

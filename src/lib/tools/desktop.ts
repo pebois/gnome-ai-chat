@@ -18,7 +18,8 @@ export const list_installed_apps: Tool = {
   function: {
     name: 'list_installed_apps',
     parameters: {},
-    description: 'Lists all installed desktop applications with their names and IDs. Use this before launching apps to find the correct app_id.'
+    description:
+      'Lists all installed desktop applications with their names and IDs. Use this before launching apps to find the correct app_id.'
   }
 }
 
@@ -41,7 +42,8 @@ export const launch_app: Tool = {
       },
       required: ['app_id']
     },
-    description: 'Launches a desktop application by its ID with optional arguments. ALWAYS use list_installed_apps to find the correct app_id.'
+    description:
+      'Launches a desktop application by its ID with optional arguments. ALWAYS use list_installed_apps to find the correct app_id.'
   }
 }
 
@@ -59,7 +61,8 @@ export const get_app_details: Tool = {
       },
       required: ['app_id']
     },
-    description: 'Retrieves details about an application, including its launch command and available desktop actions. IMPORTANT: Use this tool to discover available actions before using launch_app_action.'
+    description:
+      'Retrieves details about an application, including its launch command and available desktop actions. IMPORTANT: Use this tool to discover available actions before using launch_app_action.'
   }
 }
 
@@ -92,9 +95,11 @@ export async function handle_list_installed_apps(appInterface: AppInterface): Pr
   }
 
   const apps = Gio.AppInfo.get_all()
-  return apps.map((app) => {
-    return `${app.get_display_name()} (${app.get_id()})`
-  }).join('\n')
+  return apps
+    .map((app) => {
+      return `${app.get_display_name()} (${app.get_id()})`
+    })
+    .join('\n')
 }
 
 export async function handle_launch_app(appInterface: AppInterface, args: Record<string, unknown>): Promise<string> {
@@ -166,12 +171,9 @@ export async function handle_get_app_details(appInterface: AppInterface, args: R
     return `Application with ID '${app_id}' not found.`
   }
 
-  const app = (appRaw as unknown) as DesktopAppInfoProxy
+  const app = appRaw as unknown as DesktopAppInfoProxy
 
-  const details = [
-    `Name: ${app.get_display_name()}`,
-    `Command: ${app.get_commandline() || 'Unknown'}`
-  ]
+  const details = [`Name: ${app.get_display_name()}`, `Command: ${app.get_commandline() || 'Unknown'}`]
 
   const actions = app.list_actions()
 
@@ -211,7 +213,7 @@ export async function handle_launch_app_action(appInterface: AppInterface, args:
     return `Application with ID '${app_id}' not found.`
   }
 
-  const app = (appRaw as unknown) as DesktopAppInfoProxy
+  const app = appRaw as unknown as DesktopAppInfoProxy
 
   const actions = app.list_actions()
   if (!actions || !actions.includes(action_name)) {

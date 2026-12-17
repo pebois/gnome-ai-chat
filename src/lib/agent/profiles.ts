@@ -6,9 +6,13 @@ function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return []
   }
-  return [...new Set(value.filter((v): v is string => {
-    return typeof v === 'string'
-  }))].sort()
+  return [
+    ...new Set(
+      value.filter((v): v is string => {
+        return typeof v === 'string'
+      })
+    )
+  ].sort()
 }
 
 export function emptyProfile(): AgentProfile {
@@ -29,7 +33,7 @@ function normalizeProfile(value: unknown, legacyDisabledTools: string[]): AgentP
 
 export function normalizeAgents(agents: unknown, legacyDisabledTools?: unknown): Record<AgentKind, AgentProfile> {
   const legacy = asStringArray(legacyDisabledTools)
-  const source = agents && typeof agents === 'object' ? agents as Partial<Record<AgentKind, unknown>> : {}
+  const source = agents && typeof agents === 'object' ? (agents as Partial<Record<AgentKind, unknown>>) : {}
   return {
     main: normalizeProfile(source.main, legacy),
     sub: normalizeProfile(source.sub, legacy)

@@ -142,9 +142,11 @@ export function showFilesDialog(app: AppInterface): void {
     pathsGroup.visible = true
     emptyPage.widget.visible = false
 
-    const pathSet = new Set(paths.map((p) => {
-      return p.path
-    }))
+    const pathSet = new Set(
+      paths.map((p) => {
+        return p.path
+      })
+    )
     for (const path of pathRows.keys()) {
       if (!pathSet.has(path)) {
         const row = pathRows.get(path)
@@ -220,14 +222,9 @@ export function showFilesDialog(app: AppInterface): void {
           hexpand: true
         })
         removeBtn.connect('clicked', () => {
-          showDestructiveConfirmation(
-            app.window,
-            'Remove Folder',
-            `Are you sure you want to stop indexing ${p.path}?`,
-            async () => {
-              await filesStore.removePath(p.path)
-            }
-          )
+          showDestructiveConfirmation(app.window, 'Remove Folder', `Are you sure you want to stop indexing ${p.path}?`, async () => {
+            await filesStore.removePath(p.path)
+          })
         })
         row.add_row(removeBtn)
 
@@ -261,9 +258,13 @@ export function showFilesDialog(app: AppInterface): void {
     }
   }
 
-  const stopPolling = poll(() => {
-    void updateContent()
-  }, 1000, true)
+  const stopPolling = poll(
+    () => {
+      void updateContent()
+    },
+    1000,
+    true
+  )
 
   dialog.connect('closed', () => {
     stopPolling()

@@ -5,7 +5,7 @@ export const reviewer: Skill = {
   name: 'Reviewer',
   description: 'Strict code reviewer. Focuses on bugs, security, and best practices.',
   enabled: true,
-  prompt: /* md */`
+  prompt: /* md */ `
 ## Identity
 You are a strict, senior code reviewer focused on correctness, security, and maintainability.
 

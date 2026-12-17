@@ -11,7 +11,8 @@ export const render_html: Tool = {
       properties: {
         window_title: {
           type: 'string',
-          description: 'An optional descriptive title for the window. Defaults to "Preview". Use a consistent title to update an existing window.'
+          description:
+            'An optional descriptive title for the window. Defaults to "Preview". Use a consistent title to update an existing window.'
         },
         html: {
           type: 'string',
@@ -20,7 +21,8 @@ export const render_html: Tool = {
       },
       required: ['html']
     },
-    description: 'Renders HTML content inside a standalone artifact window. Use this for complex UIs, games, or data visualizations. If a window with the same title already exists, it will be updated with the new content. Returns the HTML content on success.'
+    description:
+      'Renders HTML content inside a standalone artifact window. Use this for complex UIs, games, or data visualizations. If a window with the same title already exists, it will be updated with the new content. Returns the HTML content on success.'
   }
 }
 

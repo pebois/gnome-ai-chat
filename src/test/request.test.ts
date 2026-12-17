@@ -31,7 +31,14 @@ function entry(name: string, serverId?: string): ToolEntry {
   }
 }
 
-const entries = [entry('render_html'), entry('read_file'), entry('mcp__s1__list', 's1'), entry('mcp__s2__list', 's2'), entry('mcp__s3__list', 's3'), entry('run_skill')]
+const entries = [
+  entry('render_html'),
+  entry('read_file'),
+  entry('mcp__s1__list', 's1'),
+  entry('mcp__s2__list', 's2'),
+  entry('mcp__s3__list', 's3'),
+  entry('run_skill')
+]
 const permissions = { terminal: 'ask', files: 'ask', reads: 'ask', apps: 'ask', mcp: 'ask' } as Record<PermissionCategory, PermissionTier>
 const settings = { permissions }
 
@@ -56,7 +63,6 @@ describe('planTurn', () => {
     expect(result.skill).toBeUndefined()
     expect(result.system).toBe('base')
     expect(result.messages).toBe(messages)
-    expect(result.allow).toBeUndefined()
   })
 
   it('appends the skill prompt and strips the mention from the last user message', () => {
@@ -119,22 +125,50 @@ describe('planTurn', () => {
   })
 
   it('lets the custom list of a skill replace the main profile', () => {
-    const result = planTurn({ system: 'base', messages: [{ role: 'user', content: '@canvas draw' }], skills, delegable: skills, entries, profile: profile({ disabledTools: ['render_html'], disabledServers: ['s1'] }), settings })
-    expect(result.tools.map((tool) => {
-      return tool.function.name
-    })).toEqual(['render_html', 'mcp__s1__list'])
+    const result = planTurn({
+      system: 'base',
+      messages: [{ role: 'user', content: '@canvas draw' }],
+      skills,
+      delegable: skills,
+      entries,
+      profile: profile({ disabledTools: ['render_html'], disabledServers: ['s1'] }),
+      settings
+    })
+    expect(
+      result.tools.map((tool) => {
+        return tool.function.name
+      })
+    ).toEqual(['render_html', 'mcp__s1__list'])
   })
 
   it('offers a server detached from the main agent only to a skill that selects it', () => {
     const picky = [{ name: 'picky', prompt: 'p', tools: { mcp: ['s3'] } }]
-    const result = planTurn({ system: 'base', messages: [{ role: 'user', content: '@picky go' }], skills: picky, delegable: [], entries, profile: profile(), settings })
-    expect(result.tools.map((tool) => {
-      return tool.function.name
-    })).toEqual(['render_html', 'read_file', 'mcp__s3__list'])
+    const result = planTurn({
+      system: 'base',
+      messages: [{ role: 'user', content: '@picky go' }],
+      skills: picky,
+      delegable: [],
+      entries,
+      profile: profile(),
+      settings
+    })
+    expect(
+      result.tools.map((tool) => {
+        return tool.function.name
+      })
+    ).toEqual(['render_html', 'read_file', 'mcp__s3__list'])
   })
 
   it('lists the delegable skills in the run_skill tool when no skill is active', () => {
-    const result = planTurn({ system: 'base', messages: [{ role: 'user', content: 'hello' }], skills: [], delegable: skills.slice(0, 2), entries, profile: profile(), settings })
+    const result = planTurn({
+      system: 'base',
+      messages: [{ role: 'user', content: 'hello' }],
+      skills: [],
+      delegable: skills.slice(0, 2),
+      entries,
+      profile: profile(),
+      settings
+    })
     const tool = result.tools.find((t) => {
       return t.function.name === 'run_skill'
     })
@@ -143,14 +177,32 @@ describe('planTurn', () => {
   })
 
   it('does not offer delegation without a delegable skill', () => {
-    const none = planTurn({ system: 'base', messages: [{ role: 'user', content: 'hello' }], skills, delegable: [], entries, profile: profile(), settings })
-    expect(none.tools.some((tool) => {
-      return tool.function.name === 'run_skill'
-    })).toBe(false)
+    const none = planTurn({
+      system: 'base',
+      messages: [{ role: 'user', content: 'hello' }],
+      skills,
+      delegable: [],
+      entries,
+      profile: profile(),
+      settings
+    })
+    expect(
+      none.tools.some((tool) => {
+        return tool.function.name === 'run_skill'
+      })
+    ).toBe(false)
   })
 
   it('ignores a mention of a skill that is not attached to the main agent', () => {
-    const result = planTurn({ system: 'base', messages: [{ role: 'user', content: '@coder hello' }], skills: [], delegable: skills, entries, profile: profile(), settings })
+    const result = planTurn({
+      system: 'base',
+      messages: [{ role: 'user', content: '@coder hello' }],
+      skills: [],
+      delegable: skills,
+      entries,
+      profile: profile(),
+      settings
+    })
     expect(result.skill).toBeUndefined()
     expect(result.messages[0].content).toBe('@coder hello')
   })

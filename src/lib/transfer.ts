@@ -57,11 +57,14 @@ function parseFiles(value: unknown): { name: string; content: string }[] | undef
   if (!Array.isArray(value)) {
     return undefined
   }
-  return value.filter(isObject).filter((file) => {
-    return typeof file.name === 'string' && typeof file.content === 'string'
-  }).map((file) => {
-    return { name: file.name as string, content: file.content as string }
-  })
+  return value
+    .filter(isObject)
+    .filter((file) => {
+      return typeof file.name === 'string' && typeof file.content === 'string'
+    })
+    .map((file) => {
+      return { name: file.name as string, content: file.content as string }
+    })
 }
 
 function parseMessage(value: unknown): ChatMessage | undefined {
@@ -99,7 +102,13 @@ function parseMessage(value: unknown): ChatMessage | undefined {
 }
 
 function parseConversation(value: unknown, messages: unknown): TransferConversation | undefined {
-  if (!isObject(value) || typeof value.id !== 'number' || !Number.isSafeInteger(value.id) || typeof value.created_at !== 'string' || !Array.isArray(messages)) {
+  if (
+    !isObject(value) ||
+    typeof value.id !== 'number' ||
+    !Number.isSafeInteger(value.id) ||
+    typeof value.created_at !== 'string' ||
+    !Array.isArray(messages)
+  ) {
     return undefined
   }
   return {
@@ -150,11 +159,13 @@ export function parseImport(text: string): TransferConversation[] {
     if (typeof data.version === 'number' && data.version > TRANSFER_VERSION) {
       throw new Error('The file was exported by a newer version of the app')
     }
-    return data.conversations.map((entry) => {
-      return parseConversation(entry, isObject(entry) ? entry.messages : undefined)
-    }).filter((c): c is TransferConversation => {
-      return c !== undefined
-    })
+    return data.conversations
+      .map((entry) => {
+        return parseConversation(entry, isObject(entry) ? entry.messages : undefined)
+      })
+      .filter((c): c is TransferConversation => {
+        return c !== undefined
+      })
   }
   if (isObject(data.conversation) && Array.isArray(data.messages)) {
     const conversation = parseConversation(data.conversation, data.messages)
@@ -171,11 +182,14 @@ function timestamp(conversation: { created_at: string; updated_at?: string }): n
 }
 
 function findLocal(local: Conversation[], entry: TransferConversation): Conversation | undefined {
-  return local.find((c) => {
-    return c.id === entry.id && c.created_at === entry.created_at
-  }) ?? local.find((c) => {
-    return c.created_at === entry.created_at
-  })
+  return (
+    local.find((c) => {
+      return c.id === entry.id && c.created_at === entry.created_at
+    }) ??
+    local.find((c) => {
+      return c.created_at === entry.created_at
+    })
+  )
 }
 
 function freeId(wanted: number, taken: Set<number>): number {
@@ -198,20 +212,33 @@ function newestPerConversation(imported: TransferConversation[]): TransferConver
   return [...newest.values()]
 }
 
-export function planImport(local: Conversation[], imported: TransferConversation[], isLocked: (id: number) => boolean = () => {
-  return false
-}): ImportPlan {
+export function planImport(
+  local: Conversation[],
+  imported: TransferConversation[],
+  isLocked: (id: number) => boolean = () => {
+    return false
+  }
+): ImportPlan {
   const plan: ImportPlan = { added: [], replaced: [], unchanged: 0 }
-  const taken = new Set(local.map((c) => {
-    return c.id
-  }))
+  const taken = new Set(
+    local.map((c) => {
+      return c.id
+    })
+  )
   for (const entry of newestPerConversation(imported)) {
     const match = findLocal(local, entry)
     if (!match) {
       const id = freeId(entry.id, taken)
       taken.add(id)
       plan.added.push({
-        conversation: { id, title: entry.title, model: entry.model, created_at: entry.created_at, updated_at: entry.updated_at, pinned: entry.pinned },
+        conversation: {
+          id,
+          title: entry.title,
+          model: entry.model,
+          created_at: entry.created_at,
+          updated_at: entry.updated_at,
+          pinned: entry.pinned
+        },
         messages: entry.messages
       })
       continue
@@ -221,7 +248,14 @@ export function planImport(local: Conversation[], imported: TransferConversation
       continue
     }
     plan.replaced.push({
-      conversation: { id: match.id, title: entry.title, model: entry.model, created_at: match.created_at, updated_at: entry.updated_at, pinned: match.pinned === true || entry.pinned },
+      conversation: {
+        id: match.id,
+        title: entry.title,
+        model: entry.model,
+        created_at: match.created_at,
+        updated_at: entry.updated_at,
+        pinned: match.pinned === true || entry.pinned
+      },
       messages: entry.messages
     })
   }
@@ -239,5 +273,7 @@ export function describeImport(plan: ImportPlan): string {
     `Imported ${count(plan.added.length)}`,
     plan.replaced.length > 0 ? `updated ${plan.replaced.length}` : '',
     plan.unchanged > 0 ? `${plan.unchanged} unchanged` : ''
-  ].filter(Boolean).join(', ')
+  ]
+    .filter(Boolean)
+    .join(', ')
 }

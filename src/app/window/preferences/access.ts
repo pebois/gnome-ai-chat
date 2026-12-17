@@ -20,9 +20,11 @@ interface ToolGroupRowOptions {
 }
 
 function toolDescription(name: string): string {
-  return tools.find((tool) => {
-    return tool.function.name === name
-  })?.function.description ?? ''
+  return (
+    tools.find((tool) => {
+      return tool.function.name === name
+    })?.function.description ?? ''
+  )
 }
 
 function builtinToolRows(group: ToolGroup): ToolRowInfo[] {
@@ -73,9 +75,12 @@ function createToolGroupRow(options: ToolGroupRowOptions): Adw.ExpanderRow {
     if (syncing) {
       return
     }
-    options.setEnabled(options.tools.map((tool) => {
-      return tool.name
-    }), expander.enable_expansion)
+    options.setEnabled(
+      options.tools.map((tool) => {
+        return tool.name
+      }),
+      expander.enable_expansion
+    )
     syncing = true
     for (const { name, row } of switches) {
       row.active = options.isEnabled(name)
@@ -97,7 +102,12 @@ export interface AccessListOptions {
   skills?: AccessToggle
 }
 
-function createSwitchGroup(title: string, emptyTitle: string, items: { id: string; title: string; subtitle: string }[], toggle: AccessToggle): Adw.PreferencesGroup {
+function createSwitchGroup(
+  title: string,
+  emptyTitle: string,
+  items: { id: string; title: string; subtitle: string }[],
+  toggle: AccessToggle
+): Adw.PreferencesGroup {
   const group = new Adw.PreferencesGroup({ title })
   for (const item of items) {
     const row = new Adw.SwitchRow({
@@ -121,31 +131,49 @@ function createSwitchGroup(title: string, emptyTitle: string, items: { id: strin
 export function createAccessGroups(app: AppInterface, options: AccessListOptions): Adw.PreferencesGroup[] {
   const builtin = new Adw.PreferencesGroup({ title: 'Built-in Tools' })
   for (const toolGroup of TOOL_GROUPS) {
-    builtin.add(createToolGroupRow({
-      title: toolGroup.title,
-      icon: toolGroup.icon,
-      tools: builtinToolRows(toolGroup),
-      isEnabled: options.tools.isOn,
-      setEnabled: options.tools.set
-    }))
+    builtin.add(
+      createToolGroupRow({
+        title: toolGroup.title,
+        icon: toolGroup.icon,
+        tools: builtinToolRows(toolGroup),
+        isEnabled: options.tools.isOn,
+        setEnabled: options.tools.set
+      })
+    )
   }
 
-  const servers = createSwitchGroup('MCP Servers', 'No enabled MCP servers', app.mcp.servers.filter((server) => {
-    return server.enabled
-  }).map((server) => {
-    return { id: server.id, title: server.name, subtitle: serverSubtitle(server) }
-  }), options.servers)
+  const servers = createSwitchGroup(
+    'MCP Servers',
+    'No enabled MCP servers',
+    app.mcp.servers
+      .filter((server) => {
+        return server.enabled
+      })
+      .map((server) => {
+        return { id: server.id, title: server.name, subtitle: serverSubtitle(server) }
+      }),
+    options.servers
+  )
 
   const groups = [builtin, servers]
   if (options.skills) {
-    const skills = [...app.skills ?? []].filter((skill) => {
-      return skill.enabled
-    }).sort((a, b) => {
-      return a.name.localeCompare(b.name)
-    })
-    groups.push(createSwitchGroup('Skills', 'No enabled skills', skills.map((skill) => {
-      return { id: skill.id, title: skill.name, subtitle: skill.description ?? '' }
-    }), options.skills))
+    const skills = [...(app.skills ?? [])]
+      .filter((skill) => {
+        return skill.enabled
+      })
+      .sort((a, b) => {
+        return a.name.localeCompare(b.name)
+      })
+    groups.push(
+      createSwitchGroup(
+        'Skills',
+        'No enabled skills',
+        skills.map((skill) => {
+          return { id: skill.id, title: skill.name, subtitle: skill.description ?? '' }
+        }),
+        options.skills
+      )
+    )
   }
   return groups
 }

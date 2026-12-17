@@ -62,15 +62,16 @@ export class StdioTransport implements McpTransport {
       this._options.log(`stderr: ${line}`)
     })
 
-    this._exited = process.wait_async(null).then(() => {
-      const reason = process.get_if_exited()
-        ? `process exited with status ${process.get_exit_status()}`
-        : 'process was terminated'
-      this._options.log(reason)
-      this.onClose(reason)
-    }).catch((err: unknown) => {
-      this.onClose(`process wait failed: ${errorMessage(err)}`)
-    })
+    this._exited = process
+      .wait_async(null)
+      .then(() => {
+        const reason = process.get_if_exited() ? `process exited with status ${process.get_exit_status()}` : 'process was terminated'
+        this._options.log(reason)
+        this.onClose(reason)
+      })
+      .catch((err: unknown) => {
+        this.onClose(`process wait failed: ${errorMessage(err)}`)
+      })
     await Promise.resolve()
   }
 

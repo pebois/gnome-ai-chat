@@ -17,19 +17,33 @@ function messages(...contents: string[]): ChatMessage[] {
 }
 
 function entry(id: number, partial: Partial<TransferConversation> = {}): TransferConversation {
-  return { id, title: `chat ${id}`, model: 'llama', created_at: T1, updated_at: T1, pinned: false, messages: messages('hi', 'hello'), ...partial }
+  return {
+    id,
+    title: `chat ${id}`,
+    model: 'llama',
+    created_at: T1,
+    updated_at: T1,
+    pinned: false,
+    messages: messages('hi', 'hello'),
+    ...partial
+  }
 }
 
 function applyPlan(local: Conversation[], imported: TransferConversation[]): Conversation[] {
   const plan = planImport(local, imported)
   const result = local.map((c) => {
-    return plan.replaced.find((r) => {
-      return r.conversation.id === c.id
-    })?.conversation ?? c
+    return (
+      plan.replaced.find((r) => {
+        return r.conversation.id === c.id
+      })?.conversation ?? c
+    )
   })
-  return [...result, ...plan.added.map((a) => {
-    return a.conversation
-  })]
+  return [
+    ...result,
+    ...plan.added.map((a) => {
+      return a.conversation
+    })
+  ]
 }
 
 describe('buildExport and parseImport', () => {
@@ -42,14 +56,24 @@ describe('buildExport and parseImport', () => {
   })
 
   it('keeps the optional message fields', () => {
-    const message: ChatMessage = { role: 'assistant', content: 'x', thinking: 'hm', images: ['abc'], files: [{ name: 'a.txt', content: 'a' }], tool_name: 't', command: 'deepsearch' }
+    const message: ChatMessage = {
+      role: 'assistant',
+      content: 'x',
+      thinking: 'hm',
+      images: ['abc'],
+      files: [{ name: 'a.txt', content: 'a' }],
+      tool_name: 't',
+      command: 'deepsearch'
+    }
     const file = buildExport([entry(1, { messages: [message] })], T3)
     expect(parseImport(JSON.stringify(file))[0].messages).toEqual([message])
   })
 
   it('reads the old single-conversation export', () => {
     const old = { conversation: { id: 7, title: 'old', model: 'm', created_at: T1 }, messages: [{ role: 'user', content: 'hi' }] }
-    expect(parseImport(JSON.stringify(old))).toEqual([{ id: 7, title: 'old', model: 'm', created_at: T1, updated_at: undefined, pinned: false, messages: [{ role: 'user', content: 'hi' }] }])
+    expect(parseImport(JSON.stringify(old))).toEqual([
+      { id: 7, title: 'old', model: 'm', created_at: T1, updated_at: undefined, pinned: false, messages: [{ role: 'user', content: 'hi' }] }
+    ])
   })
 
   it('drops invalid conversations and messages', () => {
@@ -91,7 +115,12 @@ describe('planImport', () => {
     const plan = planImport([conversation(1)], [entry(2, { created_at: T2, pinned: true })])
     expect(plan.unchanged).toBe(0)
     expect(plan.replaced).toEqual([])
-    expect(plan.added).toEqual([{ conversation: { id: 2, title: 'chat 2', model: 'llama', created_at: T2, updated_at: T1, pinned: true }, messages: messages('hi', 'hello') }])
+    expect(plan.added).toEqual([
+      {
+        conversation: { id: 2, title: 'chat 2', model: 'llama', created_at: T2, updated_at: T1, pinned: true },
+        messages: messages('hi', 'hello')
+      }
+    ])
   })
 
   it('adds nothing when the same file is imported twice', () => {
@@ -107,7 +136,12 @@ describe('planImport', () => {
   it('lets the newest version win', () => {
     const local = [conversation(1, { updated_at: T2, title: 'local' })]
     const newer = planImport(local, [entry(1, { updated_at: T3, title: 'file', model: 'other', messages: messages('a', 'b', 'c') })])
-    expect(newer.replaced).toEqual([{ conversation: { id: 1, title: 'file', model: 'other', created_at: T1, updated_at: T3, pinned: false }, messages: messages('a', 'b', 'c') }])
+    expect(newer.replaced).toEqual([
+      {
+        conversation: { id: 1, title: 'file', model: 'other', created_at: T1, updated_at: T3, pinned: false },
+        messages: messages('a', 'b', 'c')
+      }
+    ])
     expect(newer.added).toEqual([])
     const older = planImport(local, [entry(1, { updated_at: T1, title: 'file' })])
     expect(older.replaced).toEqual([])
@@ -132,9 +166,11 @@ describe('planImport', () => {
     const local = [conversation(5, { created_at: T1 })]
     const file = [entry(5, { created_at: T2, updated_at: T2, title: 'other chat' })]
     const merged = applyPlan(local, file)
-    expect(merged.map((c) => {
-      return c.id
-    })).toEqual([5, 6])
+    expect(
+      merged.map((c) => {
+        return c.id
+      })
+    ).toEqual([5, 6])
     expect(merged[0].title).toBe('chat 5')
     const again = planImport(merged, file)
     expect(again.added).toEqual([])

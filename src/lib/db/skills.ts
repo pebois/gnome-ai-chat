@@ -13,7 +13,9 @@ function nullable(value: string | undefined): string {
 
 export class SkillsStore implements ItemStore<Skill> {
   public async list(): Promise<Skill[]> {
-    const stdout = await db.execSql(`SELECT id, name, description, prompt, enabled, tools, embeddings FROM skills ORDER BY name ASC;`, ['-json'])
+    const stdout = await db.execSql(`SELECT id, name, description, prompt, enabled, tools, embeddings FROM skills ORDER BY name ASC;`, [
+      '-json'
+    ])
     if (!stdout) {
       return []
     }
@@ -32,18 +34,26 @@ export class SkillsStore implements ItemStore<Skill> {
     if (skills.length === 0) {
       return
     }
-    await db.execSql(skills.map((s) => {
-      const tools = s.tools ? JSON.stringify(s.tools) : undefined
-      const embeddings = s.embeddings ? JSON.stringify(s.embeddings) : undefined
-      return `INSERT OR REPLACE INTO skills (id, name, description, prompt, enabled, tools, embeddings) VALUES ('${db.escape(s.id)}', '${db.escape(s.name)}', ${nullable(s.description)}, '${db.escape(s.prompt)}', ${s.enabled ? 1 : 0}, ${nullable(tools)}, ${nullable(embeddings)});`
-    }))
+    await db.execSql(
+      skills.map((s) => {
+        const tools = s.tools ? JSON.stringify(s.tools) : undefined
+        const embeddings = s.embeddings ? JSON.stringify(s.embeddings) : undefined
+        return `INSERT OR REPLACE INTO skills (id, name, description, prompt, enabled, tools, embeddings) VALUES ('${db.escape(s.id)}', '${db.escape(s.name)}', ${nullable(s.description)}, '${db.escape(s.prompt)}', ${s.enabled ? 1 : 0}, ${nullable(tools)}, ${nullable(embeddings)});`
+      })
+    )
   }
 
   public async remove(id: string): Promise<void> {
     await db.execSql(`DELETE FROM skills WHERE id = '${db.escape(id)}';`)
   }
 
-  public async indexSkills(provider: Provider, skills: Skill[], force: boolean = false, cancellable?: Gio.Cancellable, onProgress?: (fraction: number) => void): Promise<void> {
+  public async indexSkills(
+    provider: Provider,
+    skills: Skill[],
+    force: boolean = false,
+    cancellable?: Gio.Cancellable,
+    onProgress?: (fraction: number) => void
+  ): Promise<void> {
     const total = skills.length
     if (total === 0) {
       return

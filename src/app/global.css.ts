@@ -1,4 +1,4 @@
-export const css = /* css */`
+export const css = /* css */ `
 .mcp-status-dot {
   min-width: 14px;
   min-height: 14px;

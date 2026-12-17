@@ -11,7 +11,8 @@ export interface Source {
 
 export const MAX_SOURCES = 8
 
-const SOURCES_LABEL = /^\s*(?:#{1,6}\s+)?(?:\*\*|__)?\s*(?:sources?(?: cited| used)?|references|r[ée]f[ée]rences|citations|bibliography)\s*:?\s*(?:\*\*|__)?\s*:?\s*$/i
+const SOURCES_LABEL =
+  /^\s*(?:#{1,6}\s+)?(?:\*\*|__)?\s*(?:sources?(?: cited| used)?|references|r[ée]f[ée]rences|citations|bibliography)\s*:?\s*(?:\*\*|__)?\s*:?\s*$/i
 const SOURCE_ITEM = /^\s*(?:[-*+]|\d+[.)]|\[\d+\]:?)\s+.*(?:https?:\/\/|\]\()/
 
 export function stripSourcesSection(content: string): string {
@@ -23,9 +24,12 @@ export function stripSourcesSection(content: string): string {
     const rest = lines.slice(i + 1).filter((line) => {
       return line.trim() !== ''
     })
-    if (rest.length > 0 && rest.every((line) => {
-      return SOURCE_ITEM.test(line)
-    })) {
+    if (
+      rest.length > 0 &&
+      rest.every((line) => {
+        return SOURCE_ITEM.test(line)
+      })
+    ) {
       return lines.slice(0, i).join('\n').trimEnd()
     }
     return content
@@ -51,7 +55,10 @@ function webSource(url: string): Source {
     } catch {
       name = segment
     }
-    name = name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim()
+    name = name
+      .replace(/\.[a-z0-9]{2,5}$/i, '')
+      .replace(/[_-]+/g, ' ')
+      .trim()
   }
   return { kind: 'web', target: url, label: name ? `${name} · ${host}` : host }
 }
@@ -70,9 +77,13 @@ const SKIPPED_RESULTS = [CANCELLED_RESULT, NOT_CITED_RESULT]
 function sourcesFromToolCalls(messages: ChatMessage[], message: ChatMessage): Source[] {
   return (message.tool_calls ?? []).flatMap((call) => {
     const result = findToolResult(messages, call)
-    if (result && (isToolError(result.content) || SKIPPED_RESULTS.some((prefix) => {
-      return result.content.startsWith(prefix)
-    }))) {
+    if (
+      result &&
+      (isToolError(result.content) ||
+        SKIPPED_RESULTS.some((prefix) => {
+          return result.content.startsWith(prefix)
+        }))
+    ) {
       return []
     }
     const args = call.function.arguments ?? {}
@@ -104,11 +115,13 @@ export function collectSources(messages: ChatMessage[], index: number): Source[]
     }
   }
   const seen = new Set<string>()
-  return found.filter((s) => {
-    if (seen.has(s.target)) {
-      return false
-    }
-    seen.add(s.target)
-    return true
-  }).slice(0, MAX_SOURCES)
+  return found
+    .filter((s) => {
+      if (seen.has(s.target)) {
+        return false
+      }
+      seen.add(s.target)
+      return true
+    })
+    .slice(0, MAX_SOURCES)
 }

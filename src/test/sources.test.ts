@@ -12,8 +12,17 @@ describe('collectSources', () => {
     { role: 'tool', tool_name: 'read_file', content: '...' },
     { role: 'assistant', content: 'old answer' },
     { role: 'user', content: 'question' },
-    { role: 'assistant', content: '', tool_calls: [call('search_vector_index', { query: 'x' }), call('fetch_web_page', { url: 'https://www.gnome.org/about' })] },
-    { role: 'tool', tool_name: 'search_vector_index', content: 'File: /src/a.ts\nScore: 0.9\nContent:\n...\n---\nFile: /src/b.md\nScore: 0.8\nContent:\n...\n---\nFile: /src/a.ts\nScore: 0.7' },
+    {
+      role: 'assistant',
+      content: '',
+      tool_calls: [call('search_vector_index', { query: 'x' }), call('fetch_web_page', { url: 'https://www.gnome.org/about' })]
+    },
+    {
+      role: 'tool',
+      tool_name: 'search_vector_index',
+      content:
+        'File: /src/a.ts\nScore: 0.9\nContent:\n...\n---\nFile: /src/b.md\nScore: 0.8\nContent:\n...\n---\nFile: /src/a.ts\nScore: 0.7'
+    },
     { role: 'tool', tool_name: 'fetch_web_page', content: '<html>' },
     { role: 'assistant', content: 'answer' }
   ]
@@ -34,9 +43,13 @@ describe('collectSources', () => {
   it('limits the number of sources', () => {
     const many: ChatMessage[] = [
       { role: 'user', content: 'q' },
-      { role: 'assistant', content: '', tool_calls: Array.from({ length: 20 }, (_, i) => {
-        return call('read_file', { path: `/f${i}` })
-      }) },
+      {
+        role: 'assistant',
+        content: '',
+        tool_calls: Array.from({ length: 20 }, (_, i) => {
+          return call('read_file', { path: `/f${i}` })
+        })
+      },
       { role: 'assistant', content: 'a' }
     ]
     expect(collectSources(many, 2)).toHaveLength(MAX_SOURCES)
@@ -56,20 +69,32 @@ describe('collectSources', () => {
       { role: 'tool', tool_name: 'fetch_web_page', content: 'Cancelled' },
       { role: 'assistant', content: 'report' }
     ]
-    expect(collectSources(trail, 6).map((s) => {
-      return s.target
-    })).toEqual(['https://ok.org'])
+    expect(
+      collectSources(trail, 6).map((s) => {
+        return s.target
+      })
+    ).toEqual(['https://ok.org'])
   })
 
   it('labels web pages with their name and host', () => {
     const trail: ChatMessage[] = [
       { role: 'user', content: 'q' },
-      { role: 'assistant', content: '', tool_calls: [call('fetch_web_page', { url: 'https://en.wikipedia.org/wiki/GNOME_3' }), call('fetch_web_page', { url: 'https://os.gnome.org/' }), call('fetch_web_page', { url: 'https://x.org/docs/caf%C3%A9-guide.html?a=1' })] },
+      {
+        role: 'assistant',
+        content: '',
+        tool_calls: [
+          call('fetch_web_page', { url: 'https://en.wikipedia.org/wiki/GNOME_3' }),
+          call('fetch_web_page', { url: 'https://os.gnome.org/' }),
+          call('fetch_web_page', { url: 'https://x.org/docs/caf%C3%A9-guide.html?a=1' })
+        ]
+      },
       { role: 'assistant', content: 'report' }
     ]
-    expect(collectSources(trail, 2).map((s) => {
-      return s.label
-    })).toEqual(['GNOME 3 · en.wikipedia.org', 'os.gnome.org', 'café guide · x.org'])
+    expect(
+      collectSources(trail, 2).map((s) => {
+        return s.label
+      })
+    ).toEqual(['GNOME 3 · en.wikipedia.org', 'os.gnome.org', 'café guide · x.org'])
   })
 })
 

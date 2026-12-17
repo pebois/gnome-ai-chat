@@ -8,9 +8,7 @@ import type { AppInterface } from '@/lib/app.js'
 import { takeScreenshot } from '@/lib/screenshot.js'
 import { createMenuItem, createSimpleAction } from '@/lib/ui.js'
 
-type Attachment
-  = | { type: 'image'; name: string; base64: string }
-    | { type: 'text'; name: string; content: string }
+type Attachment = { type: 'image'; name: string; base64: string } | { type: 'text'; name: string; content: string }
 
 export class Attachments {
   private _app: AppInterface
@@ -55,9 +53,11 @@ export class Attachments {
     })
     attachActionGroup.add_action(this._addPictureAction)
 
-    attachActionGroup.add_action(createSimpleAction('add_text', () => {
-      return this._handleAttachText()
-    }))
+    attachActionGroup.add_action(
+      createSimpleAction('add_text', () => {
+        return this._handleAttachText()
+      })
+    )
 
     this._takeScreenshotAction = createSimpleAction('take_screenshot', async () => {
       try {
@@ -72,21 +72,25 @@ export class Attachments {
     })
     attachActionGroup.add_action(this._takeScreenshotAction)
 
-    attachActionGroup.add_action(createSimpleAction(
-      'remove_attachment',
-      (_action, parameter) => {
-        if (parameter) {
-          const index = parameter.get_int32()
-          this._attachments.splice(index, 1)
-          this._updateAttachmentsUI()
-        }
-      },
-      new GLib.VariantType('i')
-    ))
+    attachActionGroup.add_action(
+      createSimpleAction(
+        'remove_attachment',
+        (_action, parameter) => {
+          if (parameter) {
+            const index = parameter.get_int32()
+            this._attachments.splice(index, 1)
+            this._updateAttachmentsUI()
+          }
+        },
+        new GLib.VariantType('i')
+      )
+    )
 
-    attachActionGroup.add_action(createSimpleAction('clear_attachments', () => {
-      return this.clear()
-    }))
+    attachActionGroup.add_action(
+      createSimpleAction('clear_attachments', () => {
+        return this.clear()
+      })
+    )
 
     this._attachButton.insert_action_group('chat', attachActionGroup)
 
@@ -230,10 +234,11 @@ export class Attachments {
         const info = file.query_info_finish(res)
         const contentType = info.get_content_type() ?? ''
         const isImage = contentType === 'image/png' || contentType === 'image/jpeg' || contentType === 'image/webp'
-        const isText = contentType.startsWith('text/')
-          || contentType === 'application/json'
-          || contentType === 'application/javascript'
-          || contentType === 'application/typescript'
+        const isText =
+          contentType.startsWith('text/') ||
+          contentType === 'application/json' ||
+          contentType === 'application/javascript' ||
+          contentType === 'application/typescript'
 
         if (!isImage && !isText) {
           return
@@ -280,12 +285,9 @@ export class Attachments {
     const menu = new Gio.Menu()
     const imagesSection = new Gio.Menu()
     this._attachments.forEach((attachment, index) => {
-      imagesSection.append_item(createMenuItem(
-        `Remove ${attachment.name}`,
-        'chat.remove_attachment',
-        'window-close-symbolic',
-        new GLib.Variant('i', index)
-      ))
+      imagesSection.append_item(
+        createMenuItem(`Remove ${attachment.name}`, 'chat.remove_attachment', 'window-close-symbolic', new GLib.Variant('i', index))
+      )
     })
     menu.append_section(null, imagesSection)
 

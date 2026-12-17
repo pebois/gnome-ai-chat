@@ -25,7 +25,10 @@ export function normalizeDigest(digest: string | null | undefined): string | nul
   if (!digest) {
     return null
   }
-  const normalized = digest.trim().toLowerCase().replace(/^sha256:/, '')
+  const normalized = digest
+    .trim()
+    .toLowerCase()
+    .replace(/^sha256:/, '')
   return normalized || null
 }
 

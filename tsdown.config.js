@@ -3,10 +3,7 @@ import { defineConfig } from 'tsdown'
 export default defineConfig({
   clean: true,
   dts: false,
-  entry: [
-    'src/lib/ambient.d.ts',
-    'src/**/*.ts'
-  ],
+  entry: ['src/lib/ambient.d.ts', 'src/**/*.ts'],
   deps: {
     neverBundle: [
       'gi://Adw?version=1',

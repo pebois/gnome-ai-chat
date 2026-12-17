@@ -199,7 +199,9 @@ export async function handle_create_entities(args: Record<string, unknown>): Pro
   try {
     const entities = (args.entities as Entity[]) || []
     const added = await memoryStore.createEntities(entities)
-    return added.length > 0 ? `Successfully created entities: ${JSON.stringify(added)}` : 'No new entities were created (they may already exist).'
+    return added.length > 0
+      ? `Successfully created entities: ${JSON.stringify(added)}`
+      : 'No new entities were created (they may already exist).'
   } catch (err) {
     return `Error creating entities: ${err instanceof Error ? err.message : String(err)}`
   }
@@ -209,7 +211,9 @@ export async function handle_create_relations(args: Record<string, unknown>): Pr
   try {
     const relations = (args.relations as Relation[]) || []
     const added = await memoryStore.createRelations(relations)
-    return added.length > 0 ? `Successfully created relations: ${JSON.stringify(added)}` : 'No new relations were created (they may already exist).'
+    return added.length > 0
+      ? `Successfully created relations: ${JSON.stringify(added)}`
+      : 'No new relations were created (they may already exist).'
   } catch (err) {
     return `Error creating relations: ${err instanceof Error ? err.message : String(err)}`
   }

@@ -31,20 +31,28 @@ describe('resolveDelegation', () => {
   })
 
   it('reports an unknown skill with the valid names', () => {
-    expect(resolveDelegation({ skill: 'coder', task: 'x' }, skills)).toEqual({ error: 'Error: Unknown skill "coder". Available skills: Files, writer.' })
+    expect(resolveDelegation({ skill: 'coder', task: 'x' }, skills)).toEqual({
+      error: 'Error: Unknown skill "coder". Available skills: Files, writer.'
+    })
     expect(resolveDelegation({ task: 'x' }, [])).toEqual({ error: 'Error: Unknown skill "". Available skills: none.' })
-    expect(resolveDelegation({ skill: { name: 'Files' }, task: 'x' }, skills)).toEqual({ error: 'Error: Unknown skill "". Available skills: Files, writer.' })
+    expect(resolveDelegation({ skill: { name: 'Files' }, task: 'x' }, skills)).toEqual({
+      error: 'Error: Unknown skill "". Available skills: Files, writer.'
+    })
   })
 
   it('rejects an empty task', () => {
-    expect(resolveDelegation({ skill: 'Files', task: '  ' }, skills)).toEqual({ error: 'Error: The task is empty. Describe what the skill should do.' })
+    expect(resolveDelegation({ skill: 'Files', task: '  ' }, skills)).toEqual({
+      error: 'Error: The task is empty. Describe what the skill should do.'
+    })
     expect(resolveDelegation({ skill: 'Files' }, skills)).toEqual({ error: 'Error: The task is empty. Describe what the skill should do.' })
   })
 })
 
 describe('buildSubAgentSystem', () => {
   it('joins the base prompt, the skill prompt and the sub-agent instructions', () => {
-    expect(buildSubAgentSystem('base', skills[0])).toBe(`base\n\n## Active Skill: Files\n\n*Searches indexed files*\n\nYou search files.\n\n${SUB_AGENT_INSTRUCTIONS}`)
+    expect(buildSubAgentSystem('base', skills[0])).toBe(
+      `base\n\n## Active Skill: Files\n\n*Searches indexed files*\n\nYou search files.\n\n${SUB_AGENT_INSTRUCTIONS}`
+    )
   })
 
   it('skips an empty base prompt', () => {

@@ -6,10 +6,40 @@ import { buildContext, type ContextResult } from '@/lib/agent/context.js'
 import { buildSubAgentSystem, resolveDelegation } from '@/lib/agent/delegate.js'
 import { planTurn } from '@/lib/agent/request.js'
 import type { Passage, ResearchSource } from '@/lib/agent/research.js'
-import { buildFollowUpPrompt, buildPlanPrompt, buildReportPrompt, CANCELLED_RESULT, describeSearchResults, describeSources, FOLLOW_UP_FORMAT, mapWithConcurrency, NOT_CITED_RESULT, parseFollowUps, parsePlan, PLAN_FORMAT, queryTerms, recentContext, REPORT_SYSTEM_PROMPT, researchBudget, scorePassage, selectPassages } from '@/lib/agent/research.js'
+import {
+  buildFollowUpPrompt,
+  buildPlanPrompt,
+  buildReportPrompt,
+  CANCELLED_RESULT,
+  describeSearchResults,
+  describeSources,
+  FOLLOW_UP_FORMAT,
+  mapWithConcurrency,
+  NOT_CITED_RESULT,
+  parseFollowUps,
+  parsePlan,
+  PLAN_FORMAT,
+  queryTerms,
+  recentContext,
+  REPORT_SYSTEM_PROMPT,
+  researchBudget,
+  scorePassage,
+  selectPassages
+} from '@/lib/agent/research.js'
 import { summarizeConversation } from '@/lib/agent/summarize.js'
 import type { AppInterface } from '@/lib/app.js'
-import { DEEPSEARCH_CHUNK_CHARS, DEEPSEARCH_CHUNKS_PER_PAGE, DEEPSEARCH_EMBED_BATCH, DEEPSEARCH_FETCH_CONCURRENCY, DEEPSEARCH_FOLLOWUP_PAGES, DEEPSEARCH_MAX_PAGES, DEFAULT_CHAT_MODEL, DEFAULT_EMBEDDING_MODEL, DEFAULT_OPTIONS, MAX_TOOL_ROUNDS } from '@/lib/constants.js'
+import {
+  DEEPSEARCH_CHUNK_CHARS,
+  DEEPSEARCH_CHUNKS_PER_PAGE,
+  DEEPSEARCH_EMBED_BATCH,
+  DEEPSEARCH_FETCH_CONCURRENCY,
+  DEEPSEARCH_FOLLOWUP_PAGES,
+  DEEPSEARCH_MAX_PAGES,
+  DEFAULT_CHAT_MODEL,
+  DEFAULT_EMBEDDING_MODEL,
+  DEFAULT_OPTIONS,
+  MAX_TOOL_ROUNDS
+} from '@/lib/constants.js'
 import type { AgentKind, Skill } from '@/lib/db/types.js'
 import { debug } from '@/lib/debug.js'
 import type { ChatMessage, ChatProps, ToolCall } from '@/lib/providers/index.js'
@@ -79,11 +109,7 @@ export class ChatService {
     return this._streaming.get(id)
   }
 
-  public generateResponse(
-    conversationId: number,
-    isFirstMessage: boolean,
-    callbacks: ChatSessionCallbacks
-  ): Promise<void> {
+  public generateResponse(conversationId: number, isFirstMessage: boolean, callbacks: ChatSessionCallbacks): Promise<void> {
     return this._runSession(conversationId, isFirstMessage, callbacks, async (session) => {
       const { cancellable, conversation } = session
       const model = this._app.model ?? DEFAULT_CHAT_MODEL
@@ -141,12 +167,7 @@ export class ChatService {
     })
   }
 
-  public deepSearch(
-    conversationId: number,
-    question: string,
-    isFirstMessage: boolean,
-    callbacks: ChatSessionCallbacks
-  ): Promise<void> {
+  public deepSearch(conversationId: number, question: string, isFirstMessage: boolean, callbacks: ChatSessionCallbacks): Promise<void> {
     return this._runSession(conversationId, isFirstMessage, callbacks, async (session) => {
       const { cancellable, conversation } = session
       const model = this._app.model ?? DEFAULT_CHAT_MODEL
@@ -177,7 +198,12 @@ export class ChatService {
       conversation.messages.push(research)
       callbacks.onMessage?.(research)
 
-      const step = async <T>(name: string, args: Record<string, unknown>, run: (call: ToolCall) => Promise<T>, describe: (result: T) => string): Promise<T> => {
+      const step = async <T>(
+        name: string,
+        args: Record<string, unknown>,
+        run: (call: ToolCall) => Promise<T>,
+        describe: (result: T) => string
+      ): Promise<T> => {
         const call: ToolCall = { id: '', function: { index: calls.length, name, arguments: args } }
         calls.push(call)
         callbacks.onMessage?.(research)
@@ -210,13 +236,20 @@ export class ChatService {
       }
 
       const gather = async (queries: string[], maxPages: number): Promise<void> => {
-        const lists = await Promise.all(queries.map((query) => {
-          return step('web_search', { query }, () => {
-            return searchWeb(query, language, cancellable)
-          }, describeSearchResults).catch((): SearchResult[] => {
-            return []
+        const lists = await Promise.all(
+          queries.map((query) => {
+            return step(
+              'web_search',
+              { query },
+              () => {
+                return searchWeb(query, language, cancellable)
+              },
+              describeSearchResults
+            ).catch((): SearchResult[] => {
+              return []
+            })
           })
-        }))
+        )
         if (cancellable.is_cancelled()) {
           return
         }
@@ -229,27 +262,37 @@ export class ChatService {
             snippets.push({ url: r.url, title: r.title, text: r.snippet })
           }
         }
-        const pages = results.filter((r) => {
-          return /^https?:\/\//.test(r.url) && !/^https?:\/\/(?:[^/]+\.)?duckduckgo\.com\/?$/.test(r.url)
-        }).slice(0, maxPages)
+        const pages = results
+          .filter((r) => {
+            return /^https?:\/\//.test(r.url) && !/^https?:\/\/(?:[^/]+\.)?duckduckgo\.com\/?$/.test(r.url)
+          })
+          .slice(0, maxPages)
         await mapWithConcurrency(pages, DEEPSEARCH_FETCH_CONCURRENCY, async (r) => {
           if (cancellable.is_cancelled()) {
             return
           }
           try {
             let call: ToolCall | undefined
-            const page = await step('fetch_web_page', { url: r.url }, (stepCall) => {
-              call = stepCall
-              return fetchPageText(r.url, cancellable)
-            }, (result) => {
-              const chunks = splitter.splitText(result.text).filter((chunk) => {
-                return chunk.trim().length > 80
-              }).slice(0, DEEPSEARCH_CHUNKS_PER_PAGE)
-              for (const chunk of chunks) {
-                passages.push({ url: r.url, title: result.title || r.title, text: chunk.trim() })
+            const page = await step(
+              'fetch_web_page',
+              { url: r.url },
+              (stepCall) => {
+                call = stepCall
+                return fetchPageText(r.url, cancellable)
+              },
+              (result) => {
+                const chunks = splitter
+                  .splitText(result.text)
+                  .filter((chunk) => {
+                    return chunk.trim().length > 80
+                  })
+                  .slice(0, DEEPSEARCH_CHUNKS_PER_PAGE)
+                for (const chunk of chunks) {
+                  passages.push({ url: r.url, title: result.title || r.title, text: chunk.trim() })
+                }
+                return `${result.title || r.title || r.url}\n${r.url}\n\nRead ${chunks.length} passages.`
               }
-              return `${result.title || r.title || r.url}\n${r.url}\n\nRead ${chunks.length} passages.`
-            })
+            )
             if (call) {
               fetched.set(r.url, { call, title: page.title || r.title })
             }
@@ -262,21 +305,33 @@ export class ChatService {
       }
 
       const select = (): Promise<ResearchSource[]> => {
-        return step('deepsearch_select', {}, async () => {
-          const pool = passages.length > 0 ? passages : snippets
-          const scores = await this._scorePassages(question, pool)
-          return selectPassages(pool, scores, researchBudget(numCtx))
-        }, describeSources)
+        return step(
+          'deepsearch_select',
+          {},
+          async () => {
+            const pool = passages.length > 0 ? passages : snippets
+            const scores = await this._scorePassages(question, pool)
+            return selectPassages(pool, scores, researchBudget(numCtx))
+          },
+          describeSources
+        )
       }
 
       const run = async (): Promise<void> => {
-        const queries = await step('deepsearch_plan', { question }, async () => {
-          return parsePlan(await askJson(buildPlanPrompt(question, recentContext(conversation.messages)), PLAN_FORMAT), question)
-        }, (list) => {
-          return `Queries:\n${list.map((q) => {
-            return `- ${q}`
-          }).join('\n')}`
-        })
+        const queries = await step(
+          'deepsearch_plan',
+          { question },
+          async () => {
+            return parsePlan(await askJson(buildPlanPrompt(question, recentContext(conversation.messages)), PLAN_FORMAT), question)
+          },
+          (list) => {
+            return `Queries:\n${list
+              .map((q) => {
+                return `- ${q}`
+              })
+              .join('\n')}`
+          }
+        )
         if (cancellable.is_cancelled()) {
           return
         }
@@ -287,15 +342,22 @@ export class ChatService {
         }
         let sources = await select()
 
-        const followUps = await step('deepsearch_followup', {}, async () => {
-          return parseFollowUps(await askJson(buildFollowUpPrompt(question, sources), FOLLOW_UP_FORMAT))
-        }, (list) => {
-          return list.length > 0
-            ? `Follow-up queries:\n${list.map((q) => {
-              return `- ${q}`
-            }).join('\n')}`
-            : 'Nothing missing.'
-        }).catch((): string[] => {
+        const followUps = await step(
+          'deepsearch_followup',
+          {},
+          async () => {
+            return parseFollowUps(await askJson(buildFollowUpPrompt(question, sources), FOLLOW_UP_FORMAT))
+          },
+          (list) => {
+            return list.length > 0
+              ? `Follow-up queries:\n${list
+                  .map((q) => {
+                    return `- ${q}`
+                  })
+                  .join('\n')}`
+              : 'Nothing missing.'
+          }
+        ).catch((): string[] => {
           return []
         })
         if (followUps.length > 0 && !cancellable.is_cancelled()) {
@@ -317,9 +379,12 @@ export class ChatService {
           const source = sources.find((s) => {
             return s.url === url
           })
-          results.set(page.call, source
-            ? `${source.title || page.title}\n${url}\n\n${source.passages.join('\n\n')}`
-            : `${NOT_CITED_RESULT}: ${page.title || url}`)
+          results.set(
+            page.call,
+            source
+              ? `${source.title || page.title}\n${url}\n\n${source.passages.join('\n\n')}`
+              : `${NOT_CITED_RESULT}: ${page.title || url}`
+          )
         }
         flush()
 
@@ -482,14 +547,16 @@ export class ChatService {
 
     this._streaming.delete(conversation.id)
 
-    const message = response ?? (cancellable.is_cancelled() && (fullContent || fullThinking || fullToolCalls.length > 0)
-      ? {
-          role: 'assistant' as const,
-          content: fullContent,
-          thinking: fullThinking,
-          tool_calls: fullToolCalls.length > 0 ? fullToolCalls : undefined
-        }
-      : undefined)
+    const message =
+      response ??
+      (cancellable.is_cancelled() && (fullContent || fullThinking || fullToolCalls.length > 0)
+        ? {
+            role: 'assistant' as const,
+            content: fullContent,
+            thinking: fullThinking,
+            tool_calls: fullToolCalls.length > 0 ? fullToolCalls : undefined
+          }
+        : undefined)
     if (message) {
       session.generated.push(message)
       conversation.messages.push(message)
@@ -498,14 +565,20 @@ export class ChatService {
     return response
   }
 
-  private async _runToolCalls(toolCalls: ToolCall[], cancellable: Gio.Cancellable, callbacks: ChatSessionCallbacks, access: ToolAccess, nested = false): Promise<ChatMessage[]> {
+  private async _runToolCalls(
+    toolCalls: ToolCall[],
+    cancellable: Gio.Cancellable,
+    callbacks: ChatSessionCallbacks,
+    access: ToolAccess,
+    nested = false
+  ): Promise<ChatMessage[]> {
     const run = async (tc: ToolCall): Promise<ChatMessage> => {
       callbacks.onToolStart?.(tc)
       const start = GLib.get_monotonic_time()
       const result: ChatMessage = {
         role: 'tool',
         tool_name: tc.function.name,
-        content: await this._callTool(tc, cancellable, access, nested) || ''
+        content: (await this._callTool(tc, cancellable, access, nested)) || ''
       }
       callbacks.onToolEnd?.(tc, result, (GLib.get_monotonic_time() - start) / 1000)
       return result
@@ -563,11 +636,12 @@ export class ChatService {
         const entries = this._app.tools.list().filter((entry) => {
           return entry.name !== RUN_SKILL_TOOL
         })
-        const tools = round < MAX_TOOL_ROUNDS
-          ? advertisedEntries(entries, this._app.settings, access).map((entry) => {
-              return entry.tool
-            })
-          : undefined
+        const tools =
+          round < MAX_TOOL_ROUNDS
+            ? advertisedEntries(entries, this._app.settings, access).map((entry) => {
+                return entry.tool
+              })
+            : undefined
         const context = buildContext({ system, messages, tools: tools ?? [], numCtx })
         const response = await this._app.provider.chat({
           model,
@@ -622,19 +696,26 @@ export class ChatService {
         continue
       }
       this._capabilityWarnings.add(key)
-      this._app.showToast(capability === 'tools'
-        ? `${model} does not support tools, they will not be used`
-        : `${model} does not support images, they will be ignored`)
+      this._app.showToast(
+        capability === 'tools'
+          ? `${model} does not support tools, they will not be used`
+          : `${model} does not support images, they will be ignored`
+      )
     }
   }
 
   private _reportContext(conversationId: number, context: ContextResult, numCtx: number): void {
     if (this._app.settings.debug) {
-      debug('Context', `~${context.estimatedTokens}/${numCtx} tokens, ${context.droppedMessages} messages dropped, ${context.slimmedTurns} turns slimmed, ${context.truncatedResults} tool results truncated`)
+      debug(
+        'Context',
+        `~${context.estimatedTokens}/${numCtx} tokens, ${context.droppedMessages} messages dropped, ${context.slimmedTurns} turns slimmed, ${context.truncatedResults} tool results truncated`
+      )
     }
     if (context.droppedMessages > 0 && !this._trimWarnings.has(conversationId)) {
       this._trimWarnings.add(conversationId)
-      this._app.showToast('Older messages were left out to fit the context window. A larger Context Window in Preferences › Advanced keeps more.')
+      this._app.showToast(
+        'Older messages were left out to fit the context window. A larger Context Window in Preferences › Advanced keeps more.'
+      )
     }
   }
 }

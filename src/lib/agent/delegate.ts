@@ -17,15 +17,19 @@ export const SUB_AGENT_INSTRUCTIONS = [
 ].join('\n')
 
 function skillNames(skills: DelegableSkill[]): string {
-  return skills.map((skill) => {
-    return skill.name
-  }).join(', ')
+  return skills
+    .map((skill) => {
+      return skill.name
+    })
+    .join(', ')
 }
 
 export function buildDelegateTool(skills: DelegableSkill[]): Tool {
-  const list = skills.map((skill) => {
-    return skill.description ? `- ${skill.name}: ${skill.description}` : `- ${skill.name}`
-  }).join('\n')
+  const list = skills
+    .map((skill) => {
+      return skill.description ? `- ${skill.name}: ${skill.description}` : `- ${skill.name}`
+    })
+    .join('\n')
   return {
     type: 'function',
     function: {
@@ -42,7 +46,8 @@ export function buildDelegateTool(skills: DelegableSkill[]): Tool {
           },
           task: {
             type: 'string',
-            description: 'Complete, self-contained instructions for the skill. It does not see this conversation, so include every detail it needs.'
+            description:
+              'Complete, self-contained instructions for the skill. It does not see this conversation, so include every detail it needs.'
           }
         },
         required: ['skill', 'task']

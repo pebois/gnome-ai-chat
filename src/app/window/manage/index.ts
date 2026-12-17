@@ -44,7 +44,12 @@ export class ManageWindow implements SectionHost {
       min_sidebar_width: 240,
       sidebar_width_fraction: 0.25
     })
-    this._splitView.bind_property('show-sidebar', this._section.toggleSidebarButton, 'active', GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+    this._splitView.bind_property(
+      'show-sidebar',
+      this._section.toggleSidebarButton,
+      'active',
+      GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
+    )
 
     this._searchBtn = new Gtk.ToggleButton({
       icon_name: 'system-search-symbolic',
@@ -81,7 +86,7 @@ export class ManageWindow implements SectionHost {
   private _setupKeys(): void {
     const keyCtrl = new Gtk.EventControllerKey()
     keyCtrl.connect('key-pressed', (_ctrl, keyval, _keycode, state) => {
-      if (!(state & Gdk.ModifierType.CONTROL_MASK) || (state & Gdk.ModifierType.SHIFT_MASK)) {
+      if (!(state & Gdk.ModifierType.CONTROL_MASK) || state & Gdk.ModifierType.SHIFT_MASK) {
         return false
       }
       const key = Gdk.keyval_to_lower(keyval)

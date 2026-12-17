@@ -14,7 +14,7 @@ export function debounce<T extends (...args: unknown[]) => void>(fn: T, delayMs 
     }
 
     timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delayMs, () => {
-      const result = fn(...args)
+      const result: unknown = fn(...args)
       if (result instanceof Promise) {
         result.catch((err) => {
           console.error('Debounced function failed:', err)

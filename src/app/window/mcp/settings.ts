@@ -80,12 +80,20 @@ export class McpServerSettings {
     const stdioGroup = new Adw.PreferencesGroup({ title: 'Process' })
     stdioGroup.add(this._commandRow)
     stdioGroup.add(this._argsRow)
-    const envGroup = McpServerSettings._createTextGroup('Environment', 'One KEY=VALUE per line, added to the process environment', this._envBuffer)
+    const envGroup = McpServerSettings._createTextGroup(
+      'Environment',
+      'One KEY=VALUE per line, added to the process environment',
+      this._envBuffer
+    )
     this._stdioGroups = [stdioGroup, envGroup]
 
     const httpGroup = new Adw.PreferencesGroup({ title: 'Endpoint' })
     httpGroup.add(this._urlRow)
-    const headersGroup = McpServerSettings._createTextGroup('Headers', 'One Header-Name=value per line, sent with every request', this._headersBuffer)
+    const headersGroup = McpServerSettings._createTextGroup(
+      'Headers',
+      'One Header-Name=value per line, sent with every request',
+      this._headersBuffer
+    )
     this._httpGroups = [httpGroup, headersGroup]
 
     for (const group of [...this._stdioGroups, ...this._httpGroups]) {
@@ -167,9 +175,10 @@ export class McpServerSettings {
 
   public refreshPermissionSubtitle(): void {
     const permission = mcp_permissions[this._permissionRow.selected]
-    this._permissionRow.subtitle = permission === 'inherit' && this._server
-      ? `Inherits "${resolveMcpTier(this._app.settings, { ...this._server, permission })}" from Preferences → Permissions`
-      : ''
+    this._permissionRow.subtitle =
+      permission === 'inherit' && this._server
+        ? `Inherits "${resolveMcpTier(this._app.settings, { ...this._server, permission })}" from Preferences → Permissions`
+        : ''
   }
 
   public applyTo(server: McpServer): void {

@@ -5,18 +5,8 @@ export default {
     '^@/(.*)\\.js$': '<rootDir>/src/$1',
     '^(\\.{1,2}/.*)\\.js$': '$1'
   },
-  testPathIgnorePatterns: [
-    '<rootDir>/dist/',
-    '<rootDir>/.flatpak-builder/',
-    '<rootDir>/.flatpak-builddir/',
-    '<rootDir>/.flatpak-repo/'
-  ],
-  modulePathIgnorePatterns: [
-    '<rootDir>/dist/',
-    '<rootDir>/.flatpak-builder/',
-    '<rootDir>/.flatpak-builddir/',
-    '<rootDir>/.flatpak-repo/'
-  ],
+  testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/.flatpak-builder/', '<rootDir>/.flatpak-builddir/', '<rootDir>/.flatpak-repo/'],
+  modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/.flatpak-builder/', '<rootDir>/.flatpak-builddir/', '<rootDir>/.flatpak-repo/'],
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',

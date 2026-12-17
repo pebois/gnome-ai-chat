@@ -14,9 +14,11 @@ const EXTRA_INPUT_SHORTCUTS = [{ title: 'Emojis', accelerator: '<Primary>semicol
 
 export function showShortcutsDialog(app: AppInterface): void {
   const shortcutsWin = new Adw.ShortcutsDialog()
-  const listed = new Set(SECTIONS.flatMap((section) => {
-    return section.commands
-  }))
+  const listed = new Set(
+    SECTIONS.flatMap((section) => {
+      return section.commands
+    })
+  )
   const unlisted = COMMANDS.filter((cmd) => {
     return cmd.accels?.length && !listed.has(cmd.name)
   }).map((cmd) => {

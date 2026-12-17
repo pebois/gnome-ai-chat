@@ -1,5 +1,18 @@
 import type { Passage } from '@/lib/agent/research.js'
-import { buildReportPrompt, htmlToText, mapWithConcurrency, parseFollowUps, parsePlan, queryTerms, recentContext, RESEARCH_MAX_QUERIES, RESEARCH_PASSAGES_PER_PAGE, researchBudget, scorePassage, selectPassages } from '@/lib/agent/research.js'
+import {
+  buildReportPrompt,
+  htmlToText,
+  mapWithConcurrency,
+  parseFollowUps,
+  parsePlan,
+  queryTerms,
+  recentContext,
+  RESEARCH_MAX_QUERIES,
+  RESEARCH_PASSAGES_PER_PAGE,
+  researchBudget,
+  scorePassage,
+  selectPassages
+} from '@/lib/agent/research.js'
 
 describe('htmlToText', () => {
   it('extracts the title and readable text', () => {
@@ -48,9 +61,11 @@ describe('passage scoring and selection', () => {
     ]
     const scores = [0.9, 0.1, 0.8, 0.7, 0.6, 0.95]
     const sources = selectPassages(passages, scores, 45)
-    expect(sources.map((s) => {
-      return s.url
-    })).toEqual(['u1', 'u2'])
+    expect(
+      sources.map((s) => {
+        return s.url
+      })
+    ).toEqual(['u1', 'u2'])
     expect(sources[0].passages).toEqual(['a'.repeat(10), 'd'.repeat(10), 'e'.repeat(10)])
     expect(sources[0].passages.length).toBeLessThanOrEqual(RESEARCH_PASSAGES_PER_PAGE)
   })

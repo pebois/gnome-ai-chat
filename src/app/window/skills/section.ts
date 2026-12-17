@@ -119,18 +119,21 @@ export function createSkillsSection(app: AppInterface, host: SectionHost): Manag
     if (!text) {
       return
     }
-    app.provider.embed({ model: DEFAULT_EMBEDDING_MODEL, input: text }).then((response) => {
-      const embedding = response?.embeddings?.[0]
-      if (!embedding || text !== searchText) {
-        return
-      }
-      for (const skill of manager.items) {
-        similarities.set(skill.id, skill.embeddings ? cosineSimilarity(embedding, skill.embeddings) : 0)
-      }
-      holder.section?.refresh()
-    }).catch((err: unknown) => {
-      console.error('Failed to perform semantic search:', err)
-    })
+    app.provider
+      .embed({ model: DEFAULT_EMBEDDING_MODEL, input: text })
+      .then((response) => {
+        const embedding = response?.embeddings?.[0]
+        if (!embedding || text !== searchText) {
+          return
+        }
+        for (const skill of manager.items) {
+          similarities.set(skill.id, skill.embeddings ? cosineSimilarity(embedding, skill.embeddings) : 0)
+        }
+        holder.section?.refresh()
+      })
+      .catch((err: unknown) => {
+        console.error('Failed to perform semantic search:', err)
+      })
   }, SEARCH_DELAY_MS)
 
   const panel = new SkillPanel(app, {

@@ -222,9 +222,15 @@ export class DataPage {
     this._convIndexingCancellable = new Gio.Cancellable()
 
     try {
-      await conversationsStore.indexConversations(this._app.provider, this._app.conversations, true, this._convIndexingCancellable, (fraction) => {
-        progressBar.set_fraction(fraction)
-      })
+      await conversationsStore.indexConversations(
+        this._app.provider,
+        this._app.conversations,
+        true,
+        this._convIndexingCancellable,
+        (fraction) => {
+          progressBar.set_fraction(fraction)
+        }
+      )
     } catch (err) {
       if (!(err instanceof GLib.Error && err.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED))) {
         console.error('Failed to index conversations:', err)

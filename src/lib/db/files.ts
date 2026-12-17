@@ -69,7 +69,9 @@ export class FilesStore {
     const escapedPath = db.escape(chunk.file_path)
     const escapedContent = db.escape(chunk.content)
     const embeddingStr = JSON.stringify(chunk.embedding)
-    await db.execSql(`INSERT INTO vector_chunks (file_path, content, embedding) VALUES ('${escapedPath}', '${escapedContent}', '${embeddingStr}');`)
+    await db.execSql(
+      `INSERT INTO vector_chunks (file_path, content, embedding) VALUES ('${escapedPath}', '${escapedContent}', '${embeddingStr}');`
+    )
   }
 
   public async getAllChunks(): Promise<FileChunk[]> {
@@ -101,12 +103,14 @@ export class FilesStore {
   public async search(queryEmbedding: number[], limit: number = 3): Promise<SearchResult[]> {
     const chunks = await this.getAllChunks()
 
-    const results: SearchResult[] = chunks.map((chunk) => {
-      const score = cosineSimilarity(queryEmbedding, chunk.embedding)
-      return { file_path: chunk.file_path, root_path: chunk.root_path || '', content: chunk.content, score }
-    }).filter((r) => {
-      return r.score >= 0.5
-    })
+    const results: SearchResult[] = chunks
+      .map((chunk) => {
+        const score = cosineSimilarity(queryEmbedding, chunk.embedding)
+        return { file_path: chunk.file_path, root_path: chunk.root_path || '', content: chunk.content, score }
+      })
+      .filter((r) => {
+        return r.score >= 0.5
+      })
 
     results.sort((a, b) => {
       return b.score - a.score
@@ -115,9 +119,12 @@ export class FilesStore {
   }
 
   public async searchPaths(query: string): Promise<{ file_path: string; root_path: string }[]> {
-    const fuzzyPattern = query.split('').map((c) => {
-      return c.replace(/[%_]/g, '')
-    }).join('%')
+    const fuzzyPattern = query
+      .split('')
+      .map((c) => {
+        return c.replace(/[%_]/g, '')
+      })
+      .join('%')
     const escapedQuery = db.escape(`%${fuzzyPattern}%`)
     const sql = `
       SELECT DISTINCT c.file_path, p.path as root_path
@@ -142,7 +149,12 @@ export class FilesStore {
     await this.indexPaths(provider, [{ path: targetPath } as IndexedPath])
   }
 
-  public async indexPaths(provider: Provider, paths: IndexedPath[], cancellable?: Gio.Cancellable, onProgress?: (fraction: number) => void): Promise<void> {
+  public async indexPaths(
+    provider: Provider,
+    paths: IndexedPath[],
+    cancellable?: Gio.Cancellable,
+    onProgress?: (fraction: number) => void
+  ): Promise<void> {
     if (paths.length === 0) {
       return
     }
@@ -206,7 +218,12 @@ export class FilesStore {
     }
   }
 
-  private async _collectFilesRecursive(dir: Gio.File, results: { file: Gio.File; path: string; rootPath: string }[], cancellable?: Gio.Cancellable, rootPath?: string): Promise<void> {
+  private async _collectFilesRecursive(
+    dir: Gio.File,
+    results: { file: Gio.File; path: string; rootPath: string }[],
+    cancellable?: Gio.Cancellable,
+    rootPath?: string
+  ): Promise<void> {
     if (cancellable?.is_cancelled()) {
       return
     }

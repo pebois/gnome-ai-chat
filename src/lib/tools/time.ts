@@ -7,7 +7,7 @@ export const get_user_timezone: Tool = {
   function: {
     name: 'get_user_timezone',
     parameters: {},
-    description: 'Returns the user\'s local timezone identifier (e.g., \'Europe/Paris\' or \'America/New_York\').'
+    description: "Returns the user's local timezone identifier (e.g., 'Europe/Paris' or 'America/New_York')."
   }
 }
 
@@ -40,5 +40,5 @@ export function handle_get_current_datetime(args: Record<string, unknown>): stri
     tz = GLib.TimeZone.new_utc()
   }
   const dt = GLib.DateTime.new_now(tz)
-  return dt ? dt.format('%Y-%m-%d %H:%M:%S %Z') ?? '' : 'Error: Could not determine time'
+  return dt ? (dt.format('%Y-%m-%d %H:%M:%S %Z') ?? '') : 'Error: Could not determine time'
 }
