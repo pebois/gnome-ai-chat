@@ -29,7 +29,7 @@ function getSession(): Soup.Session {
 
   const cacheDir = GLib.build_filenamev([GLib.get_user_cache_dir(), APPLICATION_ID, 'web-cache'])
   const cache = Soup.Cache.new(cacheDir, Soup.CacheType.SINGLE_USER)
-  cache.set_max_size(50 * 1024 * 1024) // 50MB
+  cache.set_max_size(50 * 1024 * 1024)
   cache.load()
   _session.add_feature(cache)
 

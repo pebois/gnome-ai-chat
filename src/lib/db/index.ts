@@ -116,7 +116,6 @@ export class Database {
       }
     }
 
-    // Also try to delete any messages_*.json
     const dir = Gio.File.new_for_path(this._configDir)
     try {
       const enumerator = dir.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null)

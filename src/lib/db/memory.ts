@@ -89,7 +89,6 @@ class MemoryStore {
       })
       .join(',')
     await db.execSql(`DELETE FROM memory_entities WHERE name IN (${names});`)
-    // ON DELETE CASCADE handles observations.
     await db.execSql(`DELETE FROM memory_relations WHERE source IN (${names}) OR target IN (${names});`)
   }
 
@@ -175,7 +174,6 @@ class MemoryStore {
   public async searchNodes(query: string): Promise<KnowledgeGraph> {
     const lowerQuery = query.toLowerCase()
 
-    // Standard text match on entities
     const queryEscaped = db.escape(lowerQuery)
     const entitiesStdout = await db.execSql(
       `SELECT name, entityType FROM memory_entities WHERE LOWER(name) LIKE '%${queryEscaped}%' OR LOWER(entityType) LIKE '%${queryEscaped}%';`,
