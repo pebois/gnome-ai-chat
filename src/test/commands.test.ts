@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { compressMessages } from '@/lib/agent/compress.js'
 import { NOT_CITED_RESULT } from '@/lib/agent/research.js'
 import {
@@ -18,7 +20,7 @@ const call = (name: string, args: Record<string, unknown> = {}): ToolCall => {
 
 describe('parseCommandLine', () => {
   it('splits the name, sub-command and arguments, ignoring repeated spaces', () => {
-    expect(parseCommandLine('/HN   custom   gnome  shell ')).toEqual({
+    assert.deepEqual(parseCommandLine('/HN   custom   gnome  shell '), {
       name: 'hn',
       args: 'custom   gnome  shell',
       sub: 'custom',
@@ -27,40 +29,40 @@ describe('parseCommandLine', () => {
   })
 
   it('handles a bare name', () => {
-    expect(parseCommandLine('deepsearch')).toEqual({ name: 'deepsearch', args: '', sub: '', subArgs: '' })
+    assert.deepEqual(parseCommandLine('deepsearch'), { name: 'deepsearch', args: '', sub: '', subArgs: '' })
   })
 })
 
 describe('commandArguments', () => {
   it('reads arguments after the command name', () => {
-    expect(commandArguments('files attach /tmp/a b.txt', 'files')).toMatchObject({ sub: 'attach', subArgs: '/tmp/a b.txt' })
+    assert.partialDeepStrictEqual(commandArguments('files attach /tmp/a b.txt', 'files'), { sub: 'attach', subArgs: '/tmp/a b.txt' })
   })
 
   it('treats a menu target without the command name as the sub-command', () => {
-    expect(commandArguments('manage', 'mcp').sub).toBe('manage')
-    expect(commandArguments('', 'mcp').sub).toBe('')
+    assert.equal(commandArguments('manage', 'mcp').sub, 'manage')
+    assert.equal(commandArguments('', 'mcp').sub, '')
   })
 })
 
 describe('resolveCommandInput', () => {
   it('routes known commands, including hidden ones', () => {
-    expect(resolveCommandInput('/deepsearch why  is the sky blue', COMMANDS)).toEqual({
+    assert.deepEqual(resolveCommandInput('/deepsearch why  is the sky blue', COMMANDS), {
       kind: 'command',
       line: 'deepsearch why  is the sky blue'
     })
-    expect(resolveCommandInput('/search', COMMANDS)).toEqual({ kind: 'command', line: 'search' })
+    assert.deepEqual(resolveCommandInput('/search', COMMANDS), { kind: 'command', line: 'search' })
   })
 
   it('sends paths and plain text as messages', () => {
-    expect(resolveCommandInput('/etc/hosts is missing, why?', COMMANDS)).toEqual({ kind: 'message' })
-    expect(resolveCommandInput('/usr bin', COMMANDS)).toEqual({ kind: 'message' })
-    expect(resolveCommandInput('hello', COMMANDS)).toEqual({ kind: 'message' })
-    expect(resolveCommandInput('/', COMMANDS)).toEqual({ kind: 'message' })
+    assert.deepEqual(resolveCommandInput('/etc/hosts is missing, why?', COMMANDS), { kind: 'message' })
+    assert.deepEqual(resolveCommandInput('/usr bin', COMMANDS), { kind: 'message' })
+    assert.deepEqual(resolveCommandInput('hello', COMMANDS), { kind: 'message' })
+    assert.deepEqual(resolveCommandInput('/', COMMANDS), { kind: 'message' })
   })
 
   it('suggests a close visible command for typos', () => {
-    expect(resolveCommandInput('/deepserch x', COMMANDS)).toEqual({ kind: 'unknown', name: 'deepserch', suggestion: 'deepsearch' })
-    expect(resolveCommandInput('/serch', COMMANDS)).toEqual({ kind: 'message' })
+    assert.deepEqual(resolveCommandInput('/deepserch x', COMMANDS), { kind: 'unknown', name: 'deepserch', suggestion: 'deepsearch' })
+    assert.deepEqual(resolveCommandInput('/serch', COMMANDS), { kind: 'message' })
   })
 })
 
@@ -70,17 +72,17 @@ describe('command messages', () => {
   const plain: ChatMessage = { role: 'user', content: 'Hello' }
 
   it('shows the question for deep search and the command line for prompt commands', () => {
-    expect(isPromptCommand(deep)).toBe(false)
-    expect(isPromptCommand(hn)).toBe(true)
-    expect(messageDisplayText(deep)).toBe('Why?')
-    expect(messageDisplayText(hn)).toBe('/hn best')
-    expect(messageDisplayText(plain)).toBe('Hello')
+    assert.equal(isPromptCommand(deep), false)
+    assert.equal(isPromptCommand(hn), true)
+    assert.equal(messageDisplayText(deep), 'Why?')
+    assert.equal(messageDisplayText(hn), '/hn best')
+    assert.equal(messageDisplayText(plain), 'Hello')
   })
 
   it('restores the command when restarting from a message', () => {
-    expect(messageInputText(deep)).toBe('/deepsearch Why?')
-    expect(messageInputText(hn)).toBe('/hn best')
-    expect(messageInputText(plain)).toBe('Hello')
+    assert.equal(messageInputText(deep), '/deepsearch Why?')
+    assert.equal(messageInputText(hn), '/hn best')
+    assert.equal(messageInputText(plain), 'Hello')
   })
 })
 
@@ -107,7 +109,7 @@ describe('compressMessages', () => {
       { role: 'tool', tool_name: 'get_time', content: 'noon' },
       { role: 'assistant', content: 'Noon.' }
     ]
-    expect(compressMessages(messages)).toEqual([
+    assert.deepEqual(compressMessages(messages), [
       { role: 'user', content: 'q', command: 'deepsearch' },
       { role: 'assistant', content: '', tool_calls: [cited] },
       citedResult,

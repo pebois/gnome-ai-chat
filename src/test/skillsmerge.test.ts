@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import type { Skill } from '@/lib/db/types.js'
 import {
   availableSkills,
@@ -23,23 +25,23 @@ const defaults: Skill[] = [
 
 describe('parseSkillTools', () => {
   it('returns undefined for empty or invalid values', () => {
-    expect(parseSkillTools(null)).toBeUndefined()
-    expect(parseSkillTools('')).toBeUndefined()
-    expect(parseSkillTools('not json')).toBeUndefined()
-    expect(parseSkillTools('null')).toBeUndefined()
+    assert.equal(parseSkillTools(null), undefined)
+    assert.equal(parseSkillTools(''), undefined)
+    assert.equal(parseSkillTools('not json'), undefined)
+    assert.equal(parseSkillTools('null'), undefined)
   })
 
   it('keeps only string entries', () => {
-    expect(parseSkillTools('{"builtin":["read_file",3],"mcp":"x"}')).toEqual({ builtin: ['read_file'] })
-    expect(parseSkillTools('{"mcp":["s1"]}')).toEqual({ mcp: ['s1'] })
-    expect(parseSkillTools('{"builtin":[],"mcp":[]}')).toEqual({ builtin: [], mcp: [] })
-    expect(parseSkillTools('{}')).toBeUndefined()
+    assert.deepEqual(parseSkillTools('{"builtin":["read_file",3],"mcp":"x"}'), { builtin: ['read_file'] })
+    assert.deepEqual(parseSkillTools('{"mcp":["s1"]}'), { mcp: ['s1'] })
+    assert.deepEqual(parseSkillTools('{"builtin":[],"mcp":[]}'), { builtin: [], mcp: [] })
+    assert.equal(parseSkillTools('{}'), undefined)
   })
 })
 
 describe('skillFromRow', () => {
   it('maps database columns to a skill', () => {
-    expect(
+    assert.deepEqual(
       skillFromRow({
         id: 'a',
         name: 'A',
@@ -48,109 +50,118 @@ describe('skillFromRow', () => {
         enabled: 0,
         tools: '{"builtin":[],"mcp":["s1"]}',
         embeddings: '[1,2]'
-      })
-    ).toEqual({
-      id: 'a',
-      name: 'A',
-      description: undefined,
-      prompt: 'p',
-      enabled: false,
-      tools: { builtin: [], mcp: ['s1'] },
-      embeddings: [1, 2]
-    })
+      }),
+      {
+        id: 'a',
+        name: 'A',
+        description: undefined,
+        prompt: 'p',
+        enabled: false,
+        tools: { builtin: [], mcp: ['s1'] },
+        embeddings: [1, 2]
+      }
+    )
   })
 
   it('treats a missing enabled column as enabled and missing tools as unrestricted', () => {
     const result = skillFromRow({ id: 'a', name: 'A', prompt: 'p' })
-    expect(result.enabled).toBe(true)
-    expect(result.tools).toBeUndefined()
+    assert.equal(result.enabled, true)
+    assert.equal(result.tools, undefined)
   })
 })
 
 describe('mergeBuiltinSkills', () => {
   it('returns every default on an empty table', () => {
     const { added, skills } = mergeBuiltinSkills([], defaults)
-    expect(
+    assert.deepEqual(
       skills.map((s) => {
         return s.id
-      })
-    ).toEqual(['coder', 'memory'])
-    expect(added).toHaveLength(2)
-    expect(skills[0]).not.toBe(defaults[0])
+      }),
+      ['coder', 'memory']
+    )
+    assert.equal(added.length, 2)
+    assert.notEqual(skills[0], defaults[0])
   })
 
   it('keeps edited rows and adds only the missing built-ins', () => {
     const edited = skill({ id: 'coder', name: 'Coder', prompt: 'my own prompt' })
     const custom = skill({ id: 'x1', name: 'Zed' })
     const { added, skills } = mergeBuiltinSkills([edited, custom], defaults)
-    expect(skills).toContain(edited)
-    expect(
+    assert.ok(skills.includes(edited))
+    assert.deepEqual(
       added.map((s) => {
         return s.id
-      })
-    ).toEqual(['memory'])
-    expect(
+      }),
+      ['memory']
+    )
+    assert.deepEqual(
       skills.map((s) => {
         return s.name
-      })
-    ).toEqual(['Coder', 'Memory', 'Zed'])
+      }),
+      ['Coder', 'Memory', 'Zed']
+    )
   })
 
   it('renames an added built-in whose name is already taken', () => {
     const custom = skill({ id: 'x1', name: 'memory' })
     const { added } = mergeBuiltinSkills([custom], defaults)
-    expect(
+    assert.equal(
       added.find((s) => {
         return s.id === 'memory'
-      })?.name
-    ).toBe('Memory-2')
+      })?.name,
+      'Memory-2'
+    )
   })
 
   it('adds nothing when every built-in exists', () => {
-    expect(
+    assert.deepEqual(
       mergeBuiltinSkills(
         defaults.map((s) => {
           return { ...s }
         }),
         defaults
-      ).added
-    ).toEqual([])
+      ).added,
+      []
+    )
   })
 })
 
 describe('built-in detection and reset', () => {
   it('detects built-ins by id', () => {
-    expect(isBuiltinSkill('coder', defaults)).toBe(true)
-    expect(isBuiltinSkill('x1', defaults)).toBe(false)
-    expect(isBuiltinSkill('coder')).toBe(true)
+    assert.equal(isBuiltinSkill('coder', defaults), true)
+    assert.equal(isBuiltinSkill('x1', defaults), false)
+    assert.equal(isBuiltinSkill('coder'), true)
   })
 
   it('reports differences in name, description, prompt and tools but not enabled', () => {
-    expect(skillDiffersFromDefault(skill({ id: 'coder', name: 'Coder', prompt: 'code' }), defaults)).toBe(false)
-    expect(skillDiffersFromDefault(skill({ id: 'coder', name: 'Coder', prompt: 'code', enabled: false }), defaults)).toBe(false)
-    expect(skillDiffersFromDefault(skill({ id: 'coder', name: 'Coder', prompt: 'other' }), defaults)).toBe(true)
-    expect(skillDiffersFromDefault(skill({ id: 'coder', name: 'Coder', prompt: 'code', tools: { builtin: [], mcp: [] } }), defaults)).toBe(
+    assert.equal(skillDiffersFromDefault(skill({ id: 'coder', name: 'Coder', prompt: 'code' }), defaults), false)
+    assert.equal(skillDiffersFromDefault(skill({ id: 'coder', name: 'Coder', prompt: 'code', enabled: false }), defaults), false)
+    assert.equal(skillDiffersFromDefault(skill({ id: 'coder', name: 'Coder', prompt: 'other' }), defaults), true)
+    assert.equal(
+      skillDiffersFromDefault(skill({ id: 'coder', name: 'Coder', prompt: 'code', tools: { builtin: [], mcp: [] } }), defaults),
       true
     )
-    expect(
+    assert.equal(
       skillDiffersFromDefault(
         skill({ id: 'memory', name: 'Memory', prompt: 'remember', tools: { builtin: ['search_nodes', 'read_graph'], mcp: [] } }),
         defaults
-      )
-    ).toBe(false)
-    expect(
+      ),
+      false
+    )
+    assert.equal(
       skillDiffersFromDefault(
         skill({ id: 'memory', name: 'Memory', prompt: 'remember', tools: { builtin: ['read_graph', 'search_nodes'] } }),
         defaults
-      )
-    ).toBe(true)
-    expect(skillDiffersFromDefault(skill({ id: 'x1' }), defaults)).toBe(false)
+      ),
+      true
+    )
+    assert.equal(skillDiffersFromDefault(skill({ id: 'x1' }), defaults), false)
   })
 
   it('resets a built-in in place, keeping enabled and dropping embeddings', () => {
     const edited = skill({ id: 'memory', name: 'Mem', prompt: 'x', enabled: false, embeddings: [1] })
-    expect(resetSkill(edited, defaults)).toBe(true)
-    expect(edited).toEqual({
+    assert.equal(resetSkill(edited, defaults), true)
+    assert.deepEqual(edited, {
       id: 'memory',
       name: 'Memory',
       description: undefined,
@@ -159,17 +170,17 @@ describe('built-in detection and reset', () => {
       tools: { builtin: ['read_graph', 'search_nodes'], mcp: [] },
       embeddings: undefined
     })
-    expect(edited.tools).not.toBe(defaults[1].tools)
+    assert.notEqual(edited.tools, defaults[1].tools)
   })
 
   it('does not reset a custom skill', () => {
-    expect(resetSkill(skill({ id: 'x1' }), defaults)).toBe(false)
+    assert.equal(resetSkill(skill({ id: 'x1' }), defaults), false)
   })
 
   it('ships built-ins that are enabled and unmodified', () => {
     for (const s of DEFAULT_SKILLS) {
-      expect(s.enabled).toBe(true)
-      expect(skillDiffersFromDefault(s)).toBe(false)
+      assert.equal(s.enabled, true)
+      assert.equal(skillDiffersFromDefault(s), false)
     }
   })
 })
@@ -182,41 +193,42 @@ describe('isSkillAvailable', () => {
   const profile = { disabledSkills: ['detached'] }
 
   it('hides disabled skills and skills detached from the profile', () => {
-    expect(isSkillAvailable({ id: 'a', enabled: false }, profile, servers)).toBe(false)
-    expect(isSkillAvailable({ id: 'detached', enabled: true }, profile, servers)).toBe(false)
-    expect(isSkillAvailable({ id: 'detached', enabled: true }, { disabledSkills: [] }, servers)).toBe(true)
+    assert.equal(isSkillAvailable({ id: 'a', enabled: false }, profile, servers), false)
+    assert.equal(isSkillAvailable({ id: 'detached', enabled: true }, profile, servers), false)
+    assert.equal(isSkillAvailable({ id: 'detached', enabled: true }, { disabledSkills: [] }, servers), true)
   })
 
   it('keeps skills that follow the agent or declare built-in tools', () => {
-    expect(isSkillAvailable({ id: 'a', enabled: true }, profile, servers)).toBe(true)
-    expect(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: [], mcp: [] } }, profile, servers)).toBe(true)
-    expect(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: ['read_graph'], mcp: ['s2'] } }, profile, servers)).toBe(true)
-    expect(isSkillAvailable({ id: 'a', enabled: true, tools: { mcp: ['s2'] } }, profile, servers)).toBe(true)
+    assert.equal(isSkillAvailable({ id: 'a', enabled: true }, profile, servers), true)
+    assert.equal(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: [], mcp: [] } }, profile, servers), true)
+    assert.equal(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: ['read_graph'], mcp: ['s2'] } }, profile, servers), true)
+    assert.equal(isSkillAvailable({ id: 'a', enabled: true, tools: { mcp: ['s2'] } }, profile, servers), true)
   })
 
   it('needs a connected server when a skill only declares servers', () => {
-    expect(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: [], mcp: ['s1'] } }, profile, servers)).toBe(true)
-    expect(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: [], mcp: ['s2'] } }, profile, servers)).toBe(false)
-    expect(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: [], mcp: ['gone'] } }, profile, servers)).toBe(false)
+    assert.equal(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: [], mcp: ['s1'] } }, profile, servers), true)
+    assert.equal(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: [], mcp: ['s2'] } }, profile, servers), false)
+    assert.equal(isSkillAvailable({ id: 'a', enabled: true, tools: { builtin: [], mcp: ['gone'] } }, profile, servers), false)
   })
 
   it('filters a list down to the available skills', () => {
     const skills = [skill({ id: 'a' }), skill({ id: 'b', enabled: false }), skill({ id: 'detached' })]
-    expect(
+    assert.deepEqual(
       availableSkills(skills, profile, servers).map((s) => {
         return s.id
-      })
-    ).toEqual(['a'])
+      }),
+      ['a']
+    )
   })
 })
 
 describe('skill tool summaries', () => {
   it('describes the declared tools', () => {
-    expect(describeSkillTools(undefined)).toBe("Follows the agent's tools")
-    expect(describeSkillTools({})).toBe("Follows the agent's tools")
-    expect(describeSkillTools({ builtin: [], mcp: [] })).toBe('No built-in tools · no MCP servers')
-    expect(describeSkillTools({ builtin: ['read_file'] })).toBe("1 built-in tool · agent's MCP servers")
-    expect(describeSkillTools({ builtin: ['read_file', 'write_file'], mcp: ['s1'] })).toBe('2 built-in tools · 1 MCP server')
-    expect(describeSkillTools({ mcp: ['s1', 's2'] })).toBe("Agent's built-in tools · 2 MCP servers")
+    assert.equal(describeSkillTools(undefined), "Follows the agent's tools")
+    assert.equal(describeSkillTools({}), "Follows the agent's tools")
+    assert.equal(describeSkillTools({ builtin: [], mcp: [] }), 'No built-in tools · no MCP servers')
+    assert.equal(describeSkillTools({ builtin: ['read_file'] }), "1 built-in tool · agent's MCP servers")
+    assert.equal(describeSkillTools({ builtin: ['read_file', 'write_file'], mcp: ['s1'] }), '2 built-in tools · 1 MCP server')
+    assert.equal(describeSkillTools({ mcp: ['s1', 's2'] }), "Agent's built-in tools · 2 MCP servers")
   })
 })

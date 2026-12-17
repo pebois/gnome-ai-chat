@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { MIGRATIONS, migrationStatements, parseUserVersion } from '@/lib/db/migrations.js'
 import { DEFAULT_SKILLS } from '@/lib/skills/index.js'
 import { TOOL_GROUPS } from '@/lib/tools/groups.js'
@@ -10,33 +12,33 @@ describe('migrationStatements', () => {
   const migrations = [['A;'], ['B;', 'C;']]
 
   it('runs every migration on a fresh database', () => {
-    expect(migrationStatements(0, migrations)).toEqual(['A;', 'B;', 'C;', 'PRAGMA user_version = 2;'])
+    assert.deepEqual(migrationStatements(0, migrations), ['A;', 'B;', 'C;', 'PRAGMA user_version = 2;'])
   })
 
   it('runs only the pending migrations', () => {
-    expect(migrationStatements(1, migrations)).toEqual(['B;', 'C;', 'PRAGMA user_version = 2;'])
+    assert.deepEqual(migrationStatements(1, migrations), ['B;', 'C;', 'PRAGMA user_version = 2;'])
   })
 
   it('does nothing when up to date', () => {
-    expect(migrationStatements(2, migrations)).toEqual([])
+    assert.deepEqual(migrationStatements(2, migrations), [])
   })
 
   it('does nothing for a newer schema', () => {
-    expect(migrationStatements(5, migrations)).toEqual([])
+    assert.deepEqual(migrationStatements(5, migrations), [])
   })
 
   it('targets the latest version by default', () => {
     const sqls = migrationStatements(0)
-    expect(sqls[sqls.length - 1]).toBe(`PRAGMA user_version = ${MIGRATIONS.length};`)
+    assert.equal(sqls[sqls.length - 1], `PRAGMA user_version = ${MIGRATIONS.length};`)
   })
 
   it('adds the message command column', () => {
-    expect(migrationStatements(2)[0]).toBe('ALTER TABLE messages ADD COLUMN command TEXT;')
+    assert.equal(migrationStatements(2)[0], 'ALTER TABLE messages ADD COLUMN command TEXT;')
   })
 
   it('adds the skill enabled and tools columns and backfills built-in tools', () => {
     const sqls = migrationStatements(3)
-    expect(sqls.slice(0, 2)).toEqual([
+    assert.deepEqual(sqls.slice(0, 2), [
       'ALTER TABLE skills ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1;',
       'ALTER TABLE skills ADD COLUMN tools TEXT;'
     ])
@@ -48,9 +50,9 @@ describe('migrationStatements', () => {
         return s.endsWith(`WHERE id = '${skill.id}';`)
       })
       const json = sql?.match(/SET tools = '(.*)' WHERE/)?.[1] ?? ''
-      expect(JSON.parse(json)).toEqual(skill.tools)
+      assert.deepEqual(JSON.parse(json), skill.tools)
       for (const name of skill.tools?.builtin ?? []) {
-        expect(names.has(name)).toBe(true)
+        assert.equal(names.has(name), true)
       }
     }
   })
@@ -58,10 +60,10 @@ describe('migrationStatements', () => {
 
 describe('parseUserVersion', () => {
   it('reads the version from sqlite3 json output', () => {
-    expect(parseUserVersion('[{"user_version":3}]\n')).toBe(3)
+    assert.equal(parseUserVersion('[{"user_version":3}]\n'), 3)
   })
 
   it('treats empty output as version 0', () => {
-    expect(parseUserVersion('')).toBe(0)
+    assert.equal(parseUserVersion(''), 0)
   })
 })

@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Continuous integration**: The workflow now uses pinned GitHub Actions, Node.js 26, and also runs the type check and the extension build.
 - **Code formatting**: The whole codebase is formatted with oxfmt, and the CI now checks formatting.
 - **Code comments**: Removed the remaining explanatory comments from the source code.
+- **Test runner**: The tests now run on the Node.js built-in test runner instead of Jest, with fewer development dependencies.
+- **TypeScript**: Upgraded to TypeScript 7.
 
 ### Added
 - **Type check script**: `npm run typecheck` checks the types of the application, the extension and the tests.
