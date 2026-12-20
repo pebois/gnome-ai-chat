@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,9 +23,15 @@ jobs:
         with:
           node-version: '26'
           cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@pebois'
       - name: Install glib tools
         run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev-bin
       - run: npm ci
+      - name: Check devDependencies against the shared catalog
+        run: npm run check-catalog
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run lint
       - run: npm run format-check
       - run: npm run typecheck

@@ -22,7 +22,8 @@
     "lint-fix": "oxlint --type-aware --fix",
     "format": "oxfmt",
     "format-check": "oxfmt --check",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check-catalog": "node scripts/check-catalog.mjs"
   },
   "devDependencies": {
     "@girs/adw-1": "^1.10.0-4.0.4",
@@ -39,12 +40,12 @@
     "@girs/pango-1.0": "^1.57.1-4.0.4",
     "@girs/soup-3.0": "^3.6.6-4.0.4",
     "@girs/webkit-6.0": "^2.52.1-4.0.4",
-    "@types/node": "^26.6.12",
+    "@types/node": "26.6.12",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.0.2009",
     "tsdown": "^0.22.3",
-    "typescript": "^7.0.2"
+    "typescript": "7.1.2"
   },
   "author": "Pierre-Emmanuel Bois",
   "license": "MIT"
